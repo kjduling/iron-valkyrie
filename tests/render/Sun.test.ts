@@ -11,6 +11,7 @@ import {
   Sun,
   createSun,
   SUN_CONSTANTS,
+  SUN_SIDEREAL_ROTATION_DAYS,
   SUN_RADIUS_UNITS,
   SUN_MESH_NAME,
   SUN_MATERIAL_NAME,
@@ -85,9 +86,19 @@ describe('Sun', () => {
       expect(sun.mesh!.rotation.y).toBeCloseTo(SUN_CONSTANTS.spinRate, 10);
       sun.update(1000);
       const expected = (SUN_CONSTANTS.spinRate * 1001) % (Math.PI * 2);
-      expect(sun.mesh!.rotation.y).toBe(expected);
+      expect(sun.mesh!.rotation.y).toBeCloseTo(expected, 12);
       expect(sun.mesh!.rotation.y).toBeGreaterThanOrEqual(0);
       expect(sun.mesh!.rotation.y).toBeLessThan(Math.PI * 2);
+      sun.dispose();
+    });
+    it('uses the real solar sidereal rotation period (24.47 days per rotation)', () => {
+      const siderealSeconds = SUN_SIDEREAL_ROTATION_DAYS * 24 * 60 * 60;
+      expect(SUN_SIDEREAL_ROTATION_DAYS).toBe(24.47);
+      expect(SUN_CONSTANTS.spinRate * siderealSeconds).toBeCloseTo(Math.PI * 2, 12);
+      const scene = new Scene(engine);
+      const sun = new Sun(scene);
+      sun.update(siderealSeconds / 2);
+      expect(sun.mesh!.rotation.y).toBeCloseTo(Math.PI, 9);
       sun.dispose();
     });
     it('createSun factory returns a live sun registered in the scene', () => {

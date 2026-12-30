@@ -13,6 +13,10 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
 import type { ISun } from './ISun.js';
+/** Seconds in one real-world day. */
+const SECONDS_PER_DAY = 24 * 60 * 60;
+/** The real Sun's equatorial sidereal rotation period, in days. */
+export const SUN_SIDEREAL_ROTATION_DAYS = 24.47;
 /** Tuning constants for the sun mesh, light, and glow. */
 export const SUN_CONSTANTS = {
   textureUrl: 'textures/2k_sun.jpg',
@@ -20,7 +24,8 @@ export const SUN_CONSTANTS = {
   glowIntensity: 1.5,
   lightIntensity: 3,
   lightRange: 30000,
-  spinRate: (2 * Math.PI) / 60,
+  /** Real-world spin: one rotation per sidereal rotation period (rad/s). */
+  spinRate: (2 * Math.PI) / (SUN_SIDEREAL_ROTATION_DAYS * SECONDS_PER_DAY),
   sunRadiusKm: 695700,
   kmToUnits1: 6000,
 } as const;

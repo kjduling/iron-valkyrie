@@ -15,4 +15,6 @@ completedColumns:
 
 ## In Review
 
+- [set-sun-rotation-to-the-real-solar-sidereal-rotation-rate](tasks/set-sun-rotation-to-the-real-solar-sidereal-rotation-rate.md)
+
 ## Done
