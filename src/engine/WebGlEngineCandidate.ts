@@ -2,6 +2,10 @@
  * WebGL rendering backend — the always-available fallback.
  */
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
+// Referenced by the {@link Engine} tag in the class doc below; typedoc
+// resolves it via externalSymbolLinkMappings in typedoc.json.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import type { Engine } from '@babylonjs/core/Engines/engine';
 import { Logger } from '../util/Logger.js';
 import type { EngineCandidate } from './EngineCandidate.js';
 import { WEBGL_ENGINE_OPTIONS } from './EngineOptions.js';

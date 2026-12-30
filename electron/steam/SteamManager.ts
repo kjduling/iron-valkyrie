@@ -92,8 +92,10 @@ export interface SteamworksModule {
   init(appId?: number): SteamClientLike;
   electronEnableSteamOverlay(disableEachFrameInvalidation?: boolean): void;
 }
-type EventName = SteamEvent['type'];
-type EventHandler = (event: SteamEvent) => void;
+/** Export `EventName`. */
+export type EventName = SteamEvent['type'];
+/** Export `EventHandler`. */
+export type EventHandler = (event: SteamEvent) => void;
 /** Export `SteamManager`. */
 export class SteamManager {
   /** client value. */

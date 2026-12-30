@@ -7,5 +7,13 @@
         "src",
         "electron"
     ],
-    "entryPointStrategy": "expand"
+    "entryPointStrategy": "expand",
+    // Babylon symbols referenced by {@link} tags resolve to the official
+    // Babylon docs instead of warning that they are undocumented here.
+    "externalSymbolLinkMappings": {
+        "@babylonjs/core": {
+            "Engine": "https://doc.babylonjs.com/api/classes/babylon.engine",
+            "WebGPUEngine": "https://doc.babylonjs.com/api/classes/babylon.webgpuengine"
+        }
+    }
 }
