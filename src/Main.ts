@@ -14,8 +14,10 @@ import { WebGlEngineCandidate } from './engine/WebGlEngineCandidate.js';
 import { createPlaceholderLight, createPreviewCamera } from './render/SceneFactory.js';
 import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
+import { createMercury } from './render/Mercury.js';
 import type { IStarfield } from './render/IStarfield.js';
 import type { ISun } from './render/ISun.js';
+import type { IMercury } from './render/IMercury.js';
 
 /**
  * Locates the render canvas in the document.
@@ -84,9 +86,11 @@ async function start(): Promise<void> {
   const starfield: IStarfield = createStarfield(scene);
   starfield.updateCamera(camera);
   const sun: ISun = createSun(scene);
+  const mercury: IMercury = createMercury(scene);
   engine.runRenderLoop(() => {
     starfield.updateCamera(camera);
     sun.update(engine.getDeltaTime() / 1000);
+    mercury.update(engine.getDeltaTime() / 1000);
     scene.render();
   });
   window.addEventListener('resize', () => {
