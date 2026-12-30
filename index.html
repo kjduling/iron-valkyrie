@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/icon.png" />
+    <title>Iron Valkyrie</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+
+      #renderCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        outline: none;
+      }
+
+      #loading-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9fd3ff;
+        font-family: monospace;
+        font-size: 1.25rem;
+        background: #000;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      #loading-overlay.hidden {
+        opacity: 0;
+      }
+
+      #fatal-error {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 2rem;
+        text-align: center;
+        color: #c9d6e2;
+        font-family: monospace;
+        background: #000;
+        z-index: 10;
+      }
+
+      #fatal-error h1 {
+        margin: 0;
+        color: #ff6b6b;
+        font-size: 1.5rem;
+      }
+
+      #fatal-error p {
+        margin: 0;
+        max-width: 42rem;
+        line-height: 1.6;
+      }
+
+      #fatal-error .fatal-error-detail {
+        color: #7a8794;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="renderCanvas"></canvas>
+    <div id="loading-overlay">Loading…</div>
+    <script type="module" src="/src/Main.ts"></script>
+  </body>
+</html>
