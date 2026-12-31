@@ -9,6 +9,16 @@ completedColumns:
 
 ## Backlog
 
+- [spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js](tasks/spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js.md)
+- [implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager](tasks/implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager.md)
+- [implement-layered-camera-rig-frustum-tier-stacking-with-layer-mask](tasks/implement-layered-camera-rig-frustum-tier-stacking-with-layer-mask.md)
+- [implement-far-plane-clamping-with-proportional-impostor-scaling](tasks/implement-far-plane-clamping-with-proportional-impostor-scaling.md)
+- [replace-orbit-lines-with-anti-aliased-greased-line-rendering](tasks/replace-orbit-lines-with-anti-aliased-greased-line-rendering.md)
+- [implement-seamless-3-d-model-to-impostor-transitions-lod-controller-dither-shader-rtt-baker](tasks/implement-seamless-3-d-model-to-impostor-transitions-lod-controller-dither-shader-rtt-baker.md)
+- [spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching](tasks/spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching.md)
+- [implement-saturn-s-rings-with-layered-distance-pipeline](tasks/implement-saturn-s-rings-with-layered-distance-pipeline.md)
+- [migrate-game-scale-to-1-1-1-scene-unit-1-meter](tasks/migrate-game-scale-to-1-1-1-scene-unit-1-meter.md)
+
 ## Todo
 
 ## In Progress

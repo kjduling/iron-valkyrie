@@ -1,0 +1,35 @@
+---
+tags:
+  - feature
+  - medium
+progress: 0
+created: 2026-12-31T01:01:41.861Z
+updated: 2026-12-31T01:12:28.546Z
+---
+
+# Replace orbit lines with anti-aliased GreasedLine rendering
+
+Per design/Notes.md (Orbit Lines Part 1): replace the current Mercury orbit line (MeshBuilder-style 1px GL_LINES) with Babylon GreasedLine (CreateGreasedLine) for camera-facing ribbon geometry with screen-space width and glow. Generate orbital ellipse points relative to the parent body's center (orbit-local space, compact vertices) from the same Kepler orbital elements already in src/render/Mercury.ts, anchor the line's TransformNode to the parent body, and position it each frame via FloatingOriginManager. Set sizeAttenuation=false for crisp constant pixel width, logarithmic depth, unlit additive blending, and Elite-style proximity fading (fade between 15x and 4x body radius) so the line never slices across the planet on approach.
+
+## Sub-tasks
+
+- [ ] Create OrbitLineRenderer with createOrbitLine (kepler elements to 3D ecliptic points, incl. ascending node + argument of periapsis)
+- [ ] CreateGreasedLine config: sizeAttenuation=false, width ~2.5px, MACRO layer, useLogarithmicDepth=true, disableLighting, additive alpha blending
+- [ ] Anchor orbit line TransformNode to parent body position via FloatingOriginManager each frame
+- [ ] Implement updateOrbitVisibility proximity fade (fadeStart=15x radius, fadeEnd=4x radius, disable under 0.01 alpha)
+- [ ] Swap the existing Mercury orbit line to the new renderer, keep setOrbitLineVisible toggle working
+- [ ] Unit tests: ellipse geometry matches Kepler solver output, layer assignment, fade math at boundaries, disposal
+- [ ] Verify visually: crisp non-aliased orbit line at all zoom levels, no line-through-planet artifact on approach; typecheck/lint/tests pass
+
+## Relations
+
+- [depends-on implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager](implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager.md)
+
+## History
+
+- type: created
+  date: 2026-12-31T01:01:41.861Z
+  column: Backlog
+  fromProgress: 0
+  toProgress: 0
+  author: Kevin J. Duling
