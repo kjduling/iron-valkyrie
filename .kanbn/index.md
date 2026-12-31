@@ -15,7 +15,6 @@ completedColumns:
 - [implement-far-plane-clamping-with-proportional-impostor-scaling](tasks/implement-far-plane-clamping-with-proportional-impostor-scaling.md)
 - [replace-orbit-lines-with-anti-aliased-greased-line-rendering](tasks/replace-orbit-lines-with-anti-aliased-greased-line-rendering.md)
 - [implement-seamless-3-d-model-to-impostor-transitions-lod-controller-dither-shader-rtt-baker](tasks/implement-seamless-3-d-model-to-impostor-transitions-lod-controller-dither-shader-rtt-baker.md)
-- [spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching](tasks/spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching.md)
 - [implement-saturn-s-rings-with-layered-distance-pipeline](tasks/implement-saturn-s-rings-with-layered-distance-pipeline.md)
 - [migrate-game-scale-to-1-1-1-scene-unit-1-meter](tasks/migrate-game-scale-to-1-1-1-scene-unit-1-meter.md)
 
@@ -25,9 +24,11 @@ completedColumns:
 
 ## In Review
 
-- [set-sun-rotation-to-the-real-solar-sidereal-rotation-rate](tasks/set-sun-rotation-to-the-real-solar-sidereal-rotation-rate.md)
 - [add-mercury-planet-with-realistic-orbit-tilt-spin-and-orbit-line](tasks/add-mercury-planet-with-realistic-orbit-tilt-spin-and-orbit-line.md)
 - [orient-mercury-s-orbital-plane-with-real-ascending-node-and-perihelion-angles](tasks/orient-mercury-s-orbital-plane-with-real-ascending-node-and-perihelion-angles.md)
 - [derive-mercury-orbital-phase-and-spin-from-a-shared-utc-epoch](tasks/derive-mercury-orbital-phase-and-spin-from-a-shared-utc-epoch.md)
 
 ## Done
+
+- [spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching](tasks/spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching.md)
+- [set-sun-rotation-to-the-real-solar-sidereal-rotation-rate](tasks/set-sun-rotation-to-the-real-solar-sidereal-rotation-rate.md)

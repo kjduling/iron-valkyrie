@@ -6,8 +6,9 @@ tags:
   - feature
   - medium
 created: 2026-12-30T19:56:10.967Z
-updated: 2026-12-30T20:05:55.233Z
+updated: 2026-12-31T06:31:12.067Z
 started: 2026-12-30T19:56:40.631Z
+completed: 2026-12-31T06:31:12.067Z
 ---
 
 # Set sun rotation to the real solar sidereal rotation rate
@@ -50,4 +51,9 @@ Kevin wants real-world values throughout the project. The sun in Sun.ts currentl
   date: 2026-12-30T20:05:55.188Z
   fromColumn: In Progress
   toColumn: In Review
+  author: Kevin J. Duling
+- type: moved
+  date: 2026-12-31T06:31:12.067Z
+  fromColumn: In Review
+  toColumn: Done
   author: Kevin J. Duling

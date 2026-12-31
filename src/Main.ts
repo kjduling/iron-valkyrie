@@ -15,6 +15,12 @@ import { createPlaceholderLight, createPreviewCamera } from './render/SceneFacto
 import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
 import { createMercury } from './render/Mercury.js';
+import {
+  ImpostorBenchmark,
+  BENCHMARK_CONSTANTS,
+  type BenchmarkTechnique,
+} from './render/ImpostorBenchmark.js';
+import { IMPOSTOR_BATCH_CONSTANTS } from './render/ImpostorBatch.js';
 import type { IStarfield } from './render/IStarfield.js';
 import type { ISun } from './render/ISun.js';
 import type { IMercury } from './render/IMercury.js';
@@ -82,21 +88,51 @@ async function start(): Promise<void> {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0, 0, 0, 1);
   const camera = createPreviewCamera(scene);
+  camera.layerMask = IMPOSTOR_BATCH_CONSTANTS.allLayerMask;
   createPlaceholderLight(scene);
   const starfield: IStarfield = createStarfield(scene);
   starfield.updateCamera(camera);
   const sun: ISun = createSun(scene);
   const mercury: IMercury = createMercury(scene);
+  // Spike: impostor batching benchmark. Toggle with B (technique) and
+  // G (log results); see design/Notes.md batching section.
+  const benchmark = new ImpostorBenchmark(scene);
+  let benchmarkTechnique: BenchmarkTechnique = 'thinInstance';
+  benchmark.setTechnique(benchmarkTechnique);
+  let benchmarkStart = 0;
   engine.runRenderLoop(() => {
     starfield.updateCamera(camera);
     sun.update(engine.getDeltaTime() / 1000);
     mercury.update(engine.getDeltaTime() / 1000);
+    benchmark.update(camera);
+    if (benchmark.isRunning) {
+      const elapsed = (performance.now() - benchmarkStart) / 1000;
+      if (elapsed >= BENCHMARK_CONSTANTS.sampleSeconds) {
+        benchmark.endSampling();
+        Logger.info('Impostor benchmark result', benchmark.collectResult());
+      }
+    }
     scene.render();
   });
   window.addEventListener('resize', () => {
     engine.resize();
   });
   window.addEventListener('keydown', (ev) => {
+    if (ev.code === 'KeyB') {
+      benchmarkTechnique = benchmarkTechnique === 'thinInstance' ? 'spriteManager' : 'thinInstance';
+      benchmark.setTechnique(benchmarkTechnique);
+      Logger.info('Impostor benchmark technique switched', { technique: benchmarkTechnique });
+      return;
+    }
+    if (ev.code === 'KeyG') {
+      benchmark.beginSampling();
+      benchmarkStart = performance.now();
+      Logger.info('Impostor benchmark sampling started', {
+        technique: benchmarkTechnique,
+        impostors: benchmark.impostorCount,
+      });
+      return;
+    }
     if (!(ev.shiftKey && ev.ctrlKey && ev.altKey && ev.code === 'KeyI')) {
       return;
     }
