@@ -3,6 +3,7 @@
  */
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
+import type { DoubleVector3 } from './DoubleVector3.js';
 
 /**
  * The innermost planet: a textured sphere orbiting the sun on its real
@@ -15,6 +16,8 @@ export interface IMercury {
   readonly mesh: Mesh | null;
   /** The orbit path line mesh, or `null` after disposal. */
   readonly orbitLine: LinesMesh | null;
+  /** True simulation position in float64 (meters from origin). */
+  readonly worldPosition: DoubleVector3;
   /** Advances the orbit position and spin by the given time step, in seconds. */
   update(dtSeconds: number): void;
   /**

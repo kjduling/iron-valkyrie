@@ -9,7 +9,6 @@ completedColumns:
 
 ## Backlog
 
-- [spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js](tasks/spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js.md)
 - [implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager](tasks/implement-64-bit-floating-origin-system-double-vector3-floating-origin-manager.md)
 - [implement-layered-camera-rig-frustum-tier-stacking-with-layer-mask](tasks/implement-layered-camera-rig-frustum-tier-stacking-with-layer-mask.md)
 - [implement-far-plane-clamping-with-proportional-impostor-scaling](tasks/implement-far-plane-clamping-with-proportional-impostor-scaling.md)
@@ -24,10 +23,11 @@ completedColumns:
 
 ## In Review
 
-- [raise-test-coverage-to-meet-the-95-thresholds](tasks/raise-test-coverage-to-meet-the-95-thresholds.md)
-
 ## Done
 
+- [cover-1-1-scale-spike-files-to-restore-95-coverage-thresholds](tasks/cover-1-1-scale-spike-files-to-restore-95-coverage-thresholds.md)
+- [raise-test-coverage-to-meet-the-95-thresholds](tasks/raise-test-coverage-to-meet-the-95-thresholds.md)
+- [spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js](tasks/spike-validate-1-1-scale-1-unit-1-meter-feasibility-in-babylon-js.md)
 - [spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching](tasks/spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching.md)
 - [derive-mercury-orbital-phase-and-spin-from-a-shared-utc-epoch](tasks/derive-mercury-orbital-phase-and-spin-from-a-shared-utc-epoch.md)
 - [set-sun-rotation-to-the-real-solar-sidereal-rotation-rate](tasks/set-sun-rotation-to-the-real-solar-sidereal-rotation-rate.md)

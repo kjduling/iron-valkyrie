@@ -1,5 +1,9 @@
 /**
  * Sun renderer: a glowing sphere and point light at the system origin.
+ *
+ * Registers as a spatial entity with the FloatingOriginManager so its
+ * visual position is kept camera-relative (float32-safe) while its
+ * true simulation position is tracked in float64.
  */
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import '@babylonjs/core/Meshes/Builders/sphereBuilder';
@@ -12,6 +16,8 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
+import { DoubleVector3 } from './DoubleVector3.js';
+import type { ISpatialEntity } from './ISpatialEntity.js';
 import type { ISun } from './ISun.js';
 /** Seconds in one real-world day. */
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -40,13 +46,15 @@ export const SUN_LIGHT_NAME = 'sunLight';
 /** Glow layer name used for the sun halo. */
 export const SUN_GLOW_LAYER_NAME = 'sunGlowLayer';
 /** Concrete {@link ISun} implementation backed by Babylon meshes/lights. */
-export class Sun implements ISun {
+export class Sun implements ISun, ISpatialEntity {
   /** Sun sphere mesh, or `null` after disposal. */
   private _mesh: Mesh | null = null;
   /** Point light emitted by the sun, or `null` after disposal. */
   private _light: PointLight | null = null;
   /** Glow layer highlighting the sun mesh, or `null` after disposal. */
   private _glowLayer: GlowLayer | null = null;
+  /** True simulation position in float64 (meters from origin). */
+  public readonly worldPosition = new DoubleVector3(0, 0, 0);
   /**
    * Creates the sun mesh, material, light, and glow layer.
    *
@@ -79,6 +87,26 @@ export class Sun implements ISun {
       segments: SUN_CONSTANTS.segments,
       lightRange: SUN_CONSTANTS.lightRange,
     });
+  }
+
+  /** Unique identifier for this spatial entity. */
+  public get id(): string {
+    return SUN_MESH_NAME;
+  }
+
+  /** The sun mesh as a TransformNode for floating origin sync. */
+  public get visualNode(): Mesh {
+    return this._mesh!;
+  }
+
+  /** True radius in simulation units (meters). */
+  public get radius(): number {
+    return SUN_CONSTANTS.sunRadiusKm * 1000; // km to meters
+  }
+
+  /** Whether this entity participates in macro-scale impostor clamping. */
+  public get isCelestial(): boolean {
+    return true;
   }
   /** The sun's sphere mesh, or `null` after disposal. */
   public get mesh(): Mesh | null {

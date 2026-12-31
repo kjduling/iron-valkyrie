@@ -24,6 +24,8 @@ import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
 import { CELESTIAL_EPOCH_MS, TWO_PI, deltaDaysBetween, wrapAngleTwoPi } from './CelestialEpoch.js';
+import { DoubleVector3 } from './DoubleVector3.js';
+import type { ISpatialEntity } from './ISpatialEntity.js';
 import type { IMercury } from './IMercury.js';
 /** Degrees to radians conversion factor. */
 const DEGREES_TO_RADIANS = Math.PI / 180;
@@ -182,7 +184,7 @@ export function mercuryPositionAtDays(deltaDays: number): Vector3 {
   return orbitPointToEcliptic(x, z);
 }
 /** Concrete {@link IMercury} implementation backed by Babylon meshes. */
-export class Mercury implements IMercury {
+export class Mercury implements IMercury, ISpatialEntity {
   /** Mercury sphere mesh, or `null` after disposal. */
   private _mesh: Mesh | null = null;
   /** Orbit path line, or `null` after disposal. */
@@ -191,6 +193,8 @@ export class Mercury implements IMercury {
   private _tiltNode: TransformNode | null = null;
   /** Current simulation time in ms since the Unix epoch (float64). */
   private _simulationMs = CELESTIAL_EPOCH_MS;
+  /** True simulation position in float64 (meters from origin). */
+  public readonly worldPosition = new DoubleVector3(0, 0, 0);
   /**
    * Creates the Mercury mesh, material, tilt pivot, and orbit line, then
    * anchors the orbital phase and axial spin to the given UTC time.
@@ -247,6 +251,26 @@ export class Mercury implements IMercury {
     line.isPickable = false;
     return line;
   }
+  /** Unique identifier for this spatial entity. */
+  public get id(): string {
+    return MERCURY_MESH_NAME;
+  }
+
+  /** The tilt pivot node as the visual node for floating origin sync. */
+  public get visualNode(): TransformNode {
+    return this._tiltNode!;
+  }
+
+  /** True radius in simulation units (meters). */
+  public get radius(): number {
+    return MERCURY_CONSTANTS.radiusKm * 1000; // km to meters
+  }
+
+  /** Whether this entity participates in macro-scale impostor clamping. */
+  public get isCelestial(): boolean {
+    return true;
+  }
+
   /** Mercury's sphere mesh, or `null` after disposal. */
   public get mesh(): Mesh | null {
     return this._mesh;
@@ -288,18 +312,22 @@ export class Mercury implements IMercury {
   }
   /**
    * Writes the epoch-anchored orbital position and spin angle to the
-   * transforms. Mean anomaly feeds the existing Kepler solver; spin is
-   * applied only to the mesh's local Y axis under the tilt pivot.
+   * simulation state. Mean anomaly feeds the existing Kepler solver; spin
+   * is applied only to the mesh's local Y axis under the tilt pivot.
+   *
+   * The orbital position is written to worldPosition (float64). The
+   * FloatingOriginManager syncs the visual node position from there.
    */
   private _applyCelestialTime(): void {
     if (!this._mesh || !this._tiltNode) return;
     const deltaDays = deltaDaysBetween(CELESTIAL_EPOCH_MS, this._simulationMs);
     const position = mercuryPositionAtDays(deltaDays);
-    this._tiltNode.position.copyFrom(position);
+    // Write to float64 simulation position (FloatingOriginManager syncs visual).
+    this.worldPosition.set(position.x, position.y, position.z);
     this._mesh.rotation.y = mercurySpinAtDays(deltaDays);
     Logger.trace('Mercury._applyCelestialTime', {
       deltaDays,
-      position: position.asArray(),
+      position: this.worldPosition.toString(),
       spinRad: this._mesh.rotation.y,
     });
   }

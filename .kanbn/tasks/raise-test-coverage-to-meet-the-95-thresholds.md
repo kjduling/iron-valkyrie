@@ -6,8 +6,9 @@ tags:
   - feature
   - high
 created: 2026-12-31T06:52:26.439Z
-updated: 2026-12-31T07:46:04.540Z
+updated: 2026-12-31T15:52:03.650Z
 started: 2026-12-31T06:52:38.952Z
+completed: 2026-12-31T15:52:03.650Z
 ---
 
 # Raise test coverage to meet the 95% thresholds
@@ -63,4 +64,9 @@ Plan: add unit tests for the untested code paths and clean up coverage accountin
   date: 2026-12-31T07:46:04.485Z
   fromColumn: In Progress
   toColumn: In Review
+  author: Kevin J. Duling
+- type: moved
+  date: 2026-12-31T15:52:03.650Z
+  fromColumn: In Review
+  toColumn: Done
   author: Kevin J. Duling

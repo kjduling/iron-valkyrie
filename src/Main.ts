@@ -15,6 +15,7 @@ import { createPlaceholderLight, createPreviewCamera } from './render/SceneFacto
 import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
 import { createMercury } from './render/Mercury.js';
+import { createFloatingOriginManager } from './render/FloatingOriginManager.js';
 import {
   ImpostorBenchmark,
   BENCHMARK_CONSTANTS,
@@ -24,6 +25,7 @@ import { IMPOSTOR_BATCH_CONSTANTS } from './render/ImpostorBatch.js';
 import type { IStarfield } from './render/IStarfield.js';
 import type { ISun } from './render/ISun.js';
 import type { IMercury } from './render/IMercury.js';
+import type { ISpatialEntity } from './render/ISpatialEntity.js';
 
 /**
  * Locates the render canvas in the document.
@@ -94,6 +96,11 @@ async function start(): Promise<void> {
   starfield.updateCamera(camera);
   const sun: ISun = createSun(scene);
   const mercury: IMercury = createMercury(scene);
+  // Floating origin: camera stays at (0,0,0) in visual space; entities
+  // carry true float64 positions synced as camera-relative offsets.
+  const floatingOrigin = createFloatingOriginManager(scene, camera);
+  floatingOrigin.register(sun as unknown as ISpatialEntity);
+  floatingOrigin.register(mercury as unknown as ISpatialEntity);
   // Spike: impostor batching benchmark. Toggle with B (technique) and
   // G (log results); see design/Notes.md batching section.
   const benchmark = new ImpostorBenchmark(scene);

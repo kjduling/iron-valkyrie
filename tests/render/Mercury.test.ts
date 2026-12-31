@@ -146,18 +146,18 @@ describe('Mercury', () => {
       const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
       // deltaDays = 0 → perihelion position and zero spin.
       const perihelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 - MERCURY_CONSTANTS.eccentricity);
-      expect((mercury.mesh!.parent as TransformNode).position.length()).toBeCloseTo(perihelion, 6);
+      expect(mercury.worldPosition.magnitude()).toBeCloseTo(perihelion, 6);
       expect(mercury.mesh!.rotation.y).toBe(0);
       mercury.dispose();
     });
     it('anchors to the current UTC time by default on load', () => {
       const scene = new Scene(engine);
       const mercury = new Mercury(scene);
-      const pos = (mercury.mesh!.parent as TransformNode).position;
+      const dist = mercury.worldPosition.magnitude();
       const perihelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 - MERCURY_CONSTANTS.eccentricity);
       const aphelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 + MERCURY_CONSTANTS.eccentricity);
-      expect(pos.length()).toBeGreaterThanOrEqual(perihelion - 1e-6);
-      expect(pos.length()).toBeLessThanOrEqual(aphelion + 1e-6);
+      expect(dist).toBeGreaterThanOrEqual(perihelion - 1e-6);
+      expect(dist).toBeLessThanOrEqual(aphelion + 1e-6);
       expect(mercury.mesh!.rotation.y).toBeGreaterThanOrEqual(0);
       expect(mercury.mesh!.rotation.y).toBeLessThan(TWO_PI);
       mercury.dispose();
@@ -168,10 +168,9 @@ describe('Mercury', () => {
       const targetMs = CELESTIAL_EPOCH_MS + 30 * MS_PER_DAY;
       mercury.syncMercuryAt(targetMs);
       const expected = mercuryPositionAtDays(30);
-      const pos = (mercury.mesh!.parent as TransformNode).position;
-      expect(pos.x).toBeCloseTo(expected.x, 6);
-      expect(pos.y).toBeCloseTo(expected.y, 6);
-      expect(pos.z).toBeCloseTo(expected.z, 6);
+      expect(mercury.worldPosition.x).toBeCloseTo(expected.x, 6);
+      expect(mercury.worldPosition.y).toBeCloseTo(expected.y, 6);
+      expect(mercury.worldPosition.z).toBeCloseTo(expected.z, 6);
       expect(mercury.mesh!.rotation.y).toBeCloseTo(mercurySpinAtDays(30), 12);
       mercury.dispose();
     });
@@ -200,7 +199,7 @@ describe('Mercury', () => {
       expect(mercury.mesh!.rotation.y).toBeCloseTo(mercurySpinAtDays(-5), 12);
       const perihelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 - MERCURY_CONSTANTS.eccentricity);
       const aphelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 + MERCURY_CONSTANTS.eccentricity);
-      const dist = (mercury.mesh!.parent as TransformNode).position.length();
+      const dist = mercury.worldPosition.magnitude();
       expect(dist).toBeGreaterThanOrEqual(perihelion - 1e-6);
       expect(dist).toBeLessThanOrEqual(aphelion + 1e-6);
       mercury.dispose();
@@ -270,19 +269,19 @@ describe('Mercury', () => {
     it('follows its elliptical orbit as update() advances', () => {
       const scene = new Scene(engine);
       const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
-      const startLength = (mercury.mesh!.parent as TransformNode).position.length();
+      const startLength = mercury.worldPosition.magnitude();
       const perihelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 - MERCURY_CONSTANTS.eccentricity);
       expect(startLength).toBeCloseTo(perihelion, 6);
       mercury.update(ORBIT_PERIOD_SECONDS / 2);
       const aphelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 + MERCURY_CONSTANTS.eccentricity);
-      expect((mercury.mesh!.parent as TransformNode).position.length()).toBeCloseTo(aphelion, 3);
+      expect(mercury.worldPosition.magnitude()).toBeCloseTo(aphelion, 3);
       mercury.update(ORBIT_PERIOD_SECONDS / 2);
-      expect(
-        Vector3.Distance(
-          (mercury.mesh!.parent as TransformNode).position,
-          mercuryPositionAtDays(0),
-        ),
-      ).toBeLessThan(1);
+      const expected = mercuryPositionAtDays(0);
+      const endPos = mercury.worldPosition;
+      const distance = Math.sqrt(
+        (endPos.x - expected.x) ** 2 + (endPos.y - expected.y) ** 2 + (endPos.z - expected.z) ** 2,
+      );
+      expect(distance).toBeLessThan(1);
       mercury.dispose();
     });
     it('draws an elliptical orbit line closed around the sun focus', () => {
@@ -336,8 +335,7 @@ describe('Mercury', () => {
       expect(mercury.mesh).not.toBeNull();
       // Anchored at Date.now(): delta days from J2000.0 must be positive.
       mercury.update(0);
-      const position = (mercury.mesh!.parent as TransformNode).position;
-      expect(position.length()).toBeGreaterThan(0);
+      expect(mercury.worldPosition.magnitude()).toBeGreaterThan(0);
       mercury.dispose();
       scene.dispose();
     });
@@ -371,6 +369,17 @@ describe('Mercury', () => {
       expect(() => mercury.syncMercuryAt(CELESTIAL_EPOCH_MS)).not.toThrow();
       expect(() => mercury.setOrbitLineVisible(false)).not.toThrow();
       expect(mercury.mesh).toBeNull();
+    });
+  });
+  describe('ISpatialEntity contract', () => {
+    it('exposes id, visualNode, radius, and isCelestial for floating origin sync', () => {
+      const scene = new Scene(engine);
+      const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
+      expect(mercury.id).toBe(MERCURY_MESH_NAME);
+      expect(mercury.visualNode.name).toBe(MERCURY_TILT_NODE_NAME);
+      expect(mercury.radius).toBe(MERCURY_CONSTANTS.radiusKm * 1000);
+      expect(mercury.isCelestial).toBe(true);
+      mercury.dispose();
     });
   });
 });

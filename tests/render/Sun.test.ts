@@ -138,4 +138,15 @@ describe('Sun', () => {
       expect(sun.mesh).toBeNull();
     });
   });
+  describe('ISpatialEntity contract', () => {
+    it('exposes id, visualNode, radius, and isCelestial for floating origin sync', () => {
+      const scene = new Scene(engine);
+      const sun = new Sun(scene);
+      expect(sun.id).toBe(SUN_MESH_NAME);
+      expect(sun.visualNode).toBe(sun.mesh);
+      expect(sun.radius).toBe(SUN_CONSTANTS.sunRadiusKm * 1000);
+      expect(sun.isCelestial).toBe(true);
+      sun.dispose();
+    });
+  });
 });
