@@ -11,6 +11,7 @@ import {
   createPreviewCamera,
   PREVIEW_CONSTANTS,
 } from '../../src/render/SceneFactory.js';
+import { Logger } from '../../src/util/Logger.js';
 describe('SceneFactory', () => {
   let engine: NullEngine;
   let scene: Scene;
@@ -56,6 +57,25 @@ describe('SceneFactory', () => {
       clickHandler();
       expect(requestPointerLock).toHaveBeenCalled();
       expect(camera.name).toBe(PREVIEW_CONSTANTS.cameraName);
+    });
+    it('logs and swallows a rejected pointer lock request', async () => {
+      const addEventListener = vi.fn();
+      const requestPointerLock = vi.fn().mockRejectedValue(new Error('pointer lock denied'));
+      const canvas = { addEventListener, requestPointerLock };
+      vi.spyOn(engine, 'getRenderingCanvas').mockReturnValue(
+        canvas as unknown as HTMLCanvasElement,
+      );
+      vi.spyOn(FreeCamera.prototype, 'attachControl').mockImplementation(() => undefined);
+      const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+      createPreviewCamera(scene);
+      const clickHandler = addEventListener.mock.calls[0][1] as () => void;
+      clickHandler();
+      await vi.waitFor(() => {
+        expect(warnSpy).toHaveBeenCalledWith(
+          'SceneFactory: pointer lock request rejected',
+          expect.any(Error),
+        );
+      });
     });
     it('skips control attachment when there is no canvas (NullEngine path)', () => {
       const attachSpy = vi

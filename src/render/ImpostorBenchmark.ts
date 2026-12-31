@@ -140,7 +140,7 @@ export class ImpostorBenchmark {
    * @param scene - Scene containing the camera to sample.
    * @param impostorCount - Number of impostors to generate.
    */
-  constructor(scene: Scene, impostorCount = BENCHMARK_CONSTANTS.impostorCount) {
+  constructor(scene: Scene, impostorCount: number = BENCHMARK_CONSTANTS.impostorCount) {
     this.scene = scene;
     this.engine = scene.getEngine();
     this.items = generateImpostorItems(impostorCount);

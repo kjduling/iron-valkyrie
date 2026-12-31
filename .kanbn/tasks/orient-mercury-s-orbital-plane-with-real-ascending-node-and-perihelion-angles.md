@@ -7,7 +7,8 @@ tags:
   - medium
 created: 2026-12-30T21:55:24.691Z
 started: 2026-12-30T21:55:24.691Z
-updated: 2026-12-30T22:12:24.077Z
+updated: 2026-12-31T06:31:17.564Z
+completed: 2026-12-31T06:31:17.564Z
 ---
 
 # Orient Mercury's orbital plane with real ascending node and perihelion angles
@@ -44,4 +45,9 @@ Mercury's orbital inclination (7.005°) was correct in magnitude but the plane's
   date: 2026-12-30T22:12:23.986Z
   fromColumn: In Progress
   toColumn: In Review
+  author: Kevin J. Duling
+- type: moved
+  date: 2026-12-31T06:31:17.564Z
+  fromColumn: In Review
+  toColumn: Done
   author: Kevin J. Duling

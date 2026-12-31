@@ -329,6 +329,18 @@ describe('Mercury', () => {
       expect(scene.getMeshByName(MERCURY_ORBIT_LINE_NAME)).toBe(mercury.orbitLine);
       mercury.dispose();
     });
+    it('createMercury anchors at the current time when no anchor is given', () => {
+      const scene = new Scene(engine);
+      const mercury = createMercury(scene);
+      expect(mercury).toBeInstanceOf(Mercury);
+      expect(mercury.mesh).not.toBeNull();
+      // Anchored at Date.now(): delta days from J2000.0 must be positive.
+      mercury.update(0);
+      const position = (mercury.mesh!.parent as TransformNode).position;
+      expect(position.length()).toBeGreaterThan(0);
+      mercury.dispose();
+      scene.dispose();
+    });
   });
   describe('sad paths', () => {
     it('dispose() is idempotent and tears down mesh, material, texture, tilt node, and orbit line', () => {

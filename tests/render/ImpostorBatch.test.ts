@@ -135,6 +135,69 @@ describe('ImpostorBatch', () => {
       batch.dispose();
       scene.dispose();
     });
+
+    it('uses per-item tint colors when present and white otherwise', () => {
+      const scene = buildScene();
+      const batch = new ThinInstanceImpostorBatch(
+        'testThinColors',
+        '/textures/impostor_star.png',
+        4,
+        scene,
+      );
+      batch.update(
+        [
+          item({ z: 1000, color: new Color4(0.25, 0.5, 0.75, 0.5) }),
+          item({ z: 2000 }), // no color: white fallback
+        ],
+        identityCamera(),
+      );
+      expect(batch.activeCount).toBe(2);
+      // Both impostors are well above the alpha ramp, so alpha stays 1.
+      const colors = (
+        batch.mesh as unknown as {
+          _userThinInstanceBuffersStorage: { data: Record<string, Float32Array> };
+        }
+      )._userThinInstanceBuffersStorage.data['instanceColor'];
+      expect(colors[0]).toBeCloseTo(0.25, 5);
+      expect(colors[1]).toBeCloseTo(0.5, 5);
+      expect(colors[2]).toBeCloseTo(0.75, 5);
+      expect(colors[3]).toBeCloseTo(0.5, 5);
+      expect(colors[4]).toBeCloseTo(1, 5);
+      expect(colors[5]).toBeCloseTo(1, 5);
+      expect(colors[6]).toBeCloseTo(1, 5);
+      expect(colors[7]).toBeCloseTo(1, 5);
+      batch.dispose();
+      scene.dispose();
+    });
+
+    it('clears the instance count when every impostor is culled', () => {
+      const scene = buildScene();
+      const batch = new ThinInstanceImpostorBatch(
+        'testThinCullAll',
+        '/textures/impostor_star.png',
+        4,
+        scene,
+      );
+      // Sub-pixel at 1e9 units: culled, so the buffer-update path is skipped.
+      batch.update([item({ z: 1e9, radius: 1 })], identityCamera());
+      expect(batch.activeCount).toBe(0);
+      batch.dispose();
+      scene.dispose();
+    });
+
+    it('ignores updates and repeated disposal after disposal', () => {
+      const scene = buildScene();
+      const batch = new ThinInstanceImpostorBatch(
+        'testThinDispose',
+        '/textures/impostor_star.png',
+        4,
+        scene,
+      );
+      batch.dispose();
+      expect(() => batch.dispose()).not.toThrow();
+      expect(() => batch.update([item()], identityCamera())).not.toThrow();
+      scene.dispose();
+    });
   });
 
   describe('SpriteAtlasImpostorBatch', () => {
@@ -183,6 +246,59 @@ describe('ImpostorBatch', () => {
       expect(sprite.position.z).toBeCloseTo(1000, 3);
       expect(sprite.width).toBeCloseTo(2, 3);
       batch.dispose();
+      scene.dispose();
+    });
+
+    it('clones the tint color onto registered sprites', () => {
+      const scene = buildScene();
+      const batch = new SpriteAtlasImpostorBatch(
+        'testSpriteTint',
+        '/textures/impostor_star.png',
+        4,
+        64,
+        scene,
+      );
+      const tint = new Color4(0.2, 0.4, 0.6, 1);
+      const sprite = batch.register(0, tint);
+      expect(sprite.color).not.toBe(tint); // cloned, not aliased
+      expect(sprite.color.r).toBeCloseTo(0.2, 5);
+      expect(sprite.color.g).toBeCloseTo(0.4, 5);
+      expect(sprite.color.b).toBeCloseTo(0.6, 5);
+      batch.dispose();
+      scene.dispose();
+    });
+
+    it('hides visible sprites that fall below the sub-pixel threshold', () => {
+      const scene = buildScene();
+      const batch = new SpriteAtlasImpostorBatch(
+        'testSpriteSubPixel',
+        '/textures/impostor_star.png',
+        4,
+        64,
+        scene,
+      );
+      batch.register(0);
+      // Visible, but sub-pixel at 1e9 units => culled by the alpha ramp.
+      batch.update([item({ z: 1e9, radius: 1 })], identityCamera());
+      expect(batch.activeCount).toBe(0);
+      expect(batch.manager.sprites[0].isVisible).toBe(false);
+      batch.dispose();
+      scene.dispose();
+    });
+
+    it('ignores updates and repeated disposal after disposal', () => {
+      const scene = buildScene();
+      const batch = new SpriteAtlasImpostorBatch(
+        'testSpriteDispose',
+        '/textures/impostor_star.png',
+        4,
+        64,
+        scene,
+      );
+      batch.register(0);
+      batch.dispose();
+      expect(() => batch.dispose()).not.toThrow();
+      expect(() => batch.update([item()], identityCamera())).not.toThrow();
       scene.dispose();
     });
   });
