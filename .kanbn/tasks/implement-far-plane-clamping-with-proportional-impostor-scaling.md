@@ -1,10 +1,10 @@
 ---
+progress: 0
 tags:
   - feature
   - medium
-progress: 0
 created: 2026-12-31T01:01:41.841Z
-updated: 2026-12-31T01:12:28.505Z
+updated: 2027-01-01T16:30:58.327Z
 ---
 
 # Implement far-plane clamping with proportional impostor scaling
@@ -33,4 +33,9 @@ The Elite: Dangerous trick from design/Notes.md (Part 3): celestial bodies beyon
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T16:30:58.292Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

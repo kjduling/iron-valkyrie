@@ -1,10 +1,10 @@
 ---
+progress: 0
 tags:
   - feature
   - medium
-progress: 0
 created: 2026-12-31T01:01:41.861Z
-updated: 2026-12-31T01:12:28.546Z
+updated: 2027-01-01T16:30:58.282Z
 ---
 
 # Replace orbit lines with anti-aliased GreasedLine rendering
@@ -32,4 +32,9 @@ Per design/Notes.md (Orbit Lines Part 1): replace the current Mercury orbit line
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T16:30:58.245Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

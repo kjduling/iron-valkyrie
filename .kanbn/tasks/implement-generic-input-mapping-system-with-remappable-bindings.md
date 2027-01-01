@@ -1,11 +1,14 @@
 ---
+progress: 1
+completeSubTasks: true
 assigned: Echo
 tags:
   - feature
   - high
-progress: 0
 created: 2027-01-01T03:47:28.409Z
-updated: 2027-01-01T04:44:09.228Z
+updated: 2027-01-01T19:09:49.935Z
+started: 2027-01-01T16:37:16.447Z
+completed: 2027-01-01T19:09:49.935Z
 ---
 
 # Implement generic input mapping system with remappable bindings
@@ -41,18 +44,19 @@ This is the foundation that FlightController, cockpit interactions, and future X
 
 ## Sub-tasks
 
-- [ ] Define SemanticAction type and ActionBinding interface
-- [ ] Implement InputMapper class with adapter registration and action resolution
-- [ ] Implement KeyboardMouseAdapter (WASD/arrows + mouse delta → semantic actions)
-- [ ] Implement BindingStore with localStorage persistence and validation
-- [ ] Implement default binding presets for keyboard/mouse
-- [ ] Implement runtime rebinding flow (capture-next-input)
-- [ ] Unit tests: action resolution, adapter isolation, binding persistence, remap validation
-- [ ] Verify: no Babylon.js dependency, all tests pass, typecheck/lint clean
+- [x] Define SemanticAction type and ActionBinding interface
+- [x] Implement InputMapper class with adapter registration and action resolution
+- [x] Implement KeyboardMouseAdapter (WASD/arrows + mouse delta → semantic actions)
+- [x] Implement BindingStore with localStorage persistence and validation
+- [x] Implement default binding presets for keyboard/mouse
+- [x] Implement runtime rebinding flow (capture-next-input)
+- [x] Unit tests: action resolution, adapter isolation, binding persistence, remap validation
+- [x] Verify: no Babylon.js dependency, all tests pass, typecheck/lint clean
 
 ## Relations
 
 - [blocks extract-flight-controller-class-from-main-ts-input-handling](extract-flight-controller-class-from-main-ts-input-handling.md)
+- [blocks implement-input-mapping-ui-for-remappable-bindings](implement-input-mapping-ui-for-remappable-bindings.md)
 
 ## History
 
@@ -61,4 +65,29 @@ This is the foundation that FlightController, cockpit interactions, and future X
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T16:30:58.149Z
+  fromColumn: Backlog
+  toColumn: Todo
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T16:37:16.447Z
+  fromColumn: Todo
+  toColumn: In Progress
+  author: Kevin J. Duling
+- type: progress
+  date: 2027-01-01T17:28:07.435Z
+  fromProgress: 0
+  toProgress: 1
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T17:28:21.501Z
+  fromColumn: In Progress
+  toColumn: In Review
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T19:09:49.935Z
+  fromColumn: In Review
+  toColumn: Done
   author: Kevin J. Duling
