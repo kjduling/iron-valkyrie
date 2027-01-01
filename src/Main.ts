@@ -5,14 +5,15 @@
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Color4 } from '@babylonjs/core/Maths/math.color';
-import { Quaternion } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { DoubleVector3 } from './render/DoubleVector3.js';
 import '@babylonjs/core/Debug/debugLayer';
 import { Logger, LogLevel } from './util/Logger.js';
 import { isDebugEnabled } from './DebugMode.js';
 import { EngineFactory } from './engine/EngineFactory.js';
 import { WebGpuEngineCandidate } from './engine/WebGpuEngineCandidate.js';
 import { WebGlEngineCandidate } from './engine/WebGlEngineCandidate.js';
-import { createPlaceholderLight, createPreviewCamera } from './render/SceneFactory.js';
+import { createPlaceholderLight } from './render/SceneFactory.js';
 import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
 import { createMercury } from './render/Mercury.js';
@@ -23,7 +24,6 @@ import {
   BENCHMARK_CONSTANTS,
   type BenchmarkTechnique,
 } from './render/ImpostorBenchmark.js';
-import { IMPOSTOR_BATCH_CONSTANTS } from './render/ImpostorBatch.js';
 import type { IStarfield } from './render/IStarfield.js';
 import type { ISun } from './render/ISun.js';
 import type { IMercury } from './render/IMercury.js';
@@ -92,22 +92,61 @@ async function start(): Promise<void> {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0, 0, 0, 1);
 
-  // Input camera: handles WASD/mouse but is NOT in scene.activeCameras.
-  // Its position drives the floating origin; its rotation drives the rig.
-  const inputCamera = createPreviewCamera(scene);
-  inputCamera.layerMask = IMPOSTOR_BATCH_CONSTANTS.allLayerMask;
-
   // Layered camera rig: 4 tier cameras in scene.activeCameras.
   const cameraRig = createLayeredCameraRig(scene);
+
+  // Manual input handling: WASD keys + mouse movement drive the rig directly.
+  // This avoids Babylon's multi-camera input processing issues.
+  const keysPressed = new Set<string>();
+  const mouseSensitivity = 0.002;
+  let isPointerLocked = false;
+  const moveSpeed = 10; // units per frame
+
+  canvas.addEventListener('click', () => {
+    Logger.debug('Canvas clicked — requesting pointer lock');
+    const result = canvas.requestPointerLock() as unknown;
+    if (result instanceof Promise) {
+      result.catch((reason: unknown) => {
+        Logger.warn('Pointer lock request rejected', reason);
+      });
+    }
+  });
+
+  document.addEventListener('pointerlockchange', () => {
+    isPointerLocked = document.pointerLockElement === canvas;
+    Logger.debug('Pointer lock changed', { locked: isPointerLocked });
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (isPointerLocked) keysPressed.add(ev.code);
+  });
+
+  document.addEventListener('keyup', (ev) => {
+    keysPressed.delete(ev.code);
+  });
+
+  document.addEventListener('mousemove', (ev) => {
+    if (!isPointerLocked) return;
+    // Rotate the rig based on mouse movement.
+    const yaw = -ev.movementX * mouseSensitivity;
+    const pitch = -ev.movementY * mouseSensitivity;
+    // Apply yaw around Y axis, then pitch around local X axis.
+    const yawQuat = Quaternion.RotationAxis(Vector3.Up(), yaw);
+    const pitchQuat = Quaternion.RotationAxis(Vector3.Right(), pitch);
+    cameraRig.masterRotation = yawQuat.multiply(cameraRig.masterRotation);
+    cameraRig.masterRotation = pitchQuat.multiply(cameraRig.masterRotation);
+  });
 
   createPlaceholderLight(scene);
   const starfield: IStarfield = createStarfield(scene);
   const sun: ISun = createSun(scene);
   const mercury: IMercury = createMercury(scene);
 
-  // Floating origin: tracks the input camera's position delta; entities
-  // carry true float64 positions synced as camera-relative offsets.
-  const floatingOrigin = createFloatingOriginManager(scene, inputCamera);
+  // Floating origin: entities carry true float64 positions synced as
+  // camera-relative offsets. Movement is fed manually via moveCamera().
+  const floatingOrigin = createFloatingOriginManager(scene, cameraRig.macroCamera);
+  // Start the camera 600 units away from the sun so it's visible (sun radius ~116).
+  floatingOrigin.setCameraPosition(new DoubleVector3(0, 0, -600));
   floatingOrigin.register(sun as unknown as ISpatialEntity);
   floatingOrigin.register(mercury as unknown as ISpatialEntity);
 
@@ -119,18 +158,42 @@ async function start(): Promise<void> {
   let benchmarkStart = 0;
 
   engine.runRenderLoop(() => {
-    // Feed input camera orientation into the rig before rendering.
-    // FreeCamera uses Euler rotation by default; convert to quaternion.
-    if (inputCamera.rotationQuaternion) {
-      cameraRig.masterRotation.copyFrom(inputCamera.rotationQuaternion);
-    } else {
-      Quaternion.FromEulerVectorToRef(inputCamera.rotation, cameraRig.masterRotation);
+    // Process WASD movement if pointer is locked.
+    if (isPointerLocked) {
+      const forward = Vector3.Forward();
+      const right = Vector3.Right();
+      const moveDelta = Vector3.Zero();
+
+      // Apply rig rotation to movement directions.
+      const rotMatrix = Matrix.Identity();
+      cameraRig.masterRotation.toRotationMatrix(rotMatrix);
+      const rotatedForward = Vector3.TransformNormal(forward, rotMatrix);
+      const rotatedRight = Vector3.TransformNormal(right, rotMatrix);
+
+      if (keysPressed.has('KeyW') || keysPressed.has('ArrowUp')) {
+        moveDelta.addInPlace(rotatedForward.scale(moveSpeed));
+      }
+      if (keysPressed.has('KeyS') || keysPressed.has('ArrowDown')) {
+        moveDelta.addInPlace(rotatedForward.scale(-moveSpeed));
+      }
+      if (keysPressed.has('KeyA') || keysPressed.has('ArrowLeft')) {
+        moveDelta.addInPlace(rotatedRight.scale(-moveSpeed));
+      }
+      if (keysPressed.has('KeyD') || keysPressed.has('ArrowRight')) {
+        moveDelta.addInPlace(rotatedRight.scale(moveSpeed));
+      }
+
+      // Feed movement to floating origin manager.
+      if (moveDelta.lengthSquared() > 0) {
+        floatingOrigin.moveCamera(new DoubleVector3(moveDelta.x, moveDelta.y, moveDelta.z));
+      }
     }
-    // Starfield follows the input camera's view direction.
-    starfield.updateCamera(inputCamera);
+
+    // Starfield follows the rig's view direction (use macro camera as reference).
+    starfield.updateCamera(cameraRig.macroCamera);
     sun.update(engine.getDeltaTime() / 1000);
     mercury.update(engine.getDeltaTime() / 1000);
-    benchmark.update(inputCamera);
+    benchmark.update(cameraRig.macroCamera);
     if (benchmark.isRunning) {
       const elapsed = (performance.now() - benchmarkStart) / 1000;
       if (elapsed >= BENCHMARK_CONSTANTS.sampleSeconds) {

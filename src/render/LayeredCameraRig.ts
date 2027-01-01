@@ -65,7 +65,7 @@ export class LayeredCameraRig {
   public readonly allCameras: UniversalCamera[];
 
   /** Master orientation controlled by player input / VR head tracking. */
-  public readonly masterRotation = Quaternion.Identity();
+  public masterRotation = Quaternion.Identity();
   /** Current field of view in radians. */
   public fov: number = CAMERA_RIG_CONSTANTS.defaultFov;
 
@@ -114,9 +114,13 @@ export class LayeredCameraRig {
     // --- Configure each camera ---
     for (const cam of this.allCameras) {
       cam.rotationQuaternion = Quaternion.Identity();
-      // Detach default inputs; orientation is driven via masterRotation.
-      cam.inputs.clear();
     }
+    // Detach default inputs from all cameras except macro (which serves as input driver).
+    // The macro camera's inputs are preserved so it can receive WASD/mouse control.
+    this.skyCamera.inputs.clear();
+    this.localCamera.inputs.clear();
+    this.cockpitCamera.inputs.clear();
+    // macroCamera.inputs are NOT cleared — it handles player input.
 
     // --- Wire into the scene ---
     this.scene.activeCameras = this.allCameras;
@@ -143,13 +147,15 @@ export class LayeredCameraRig {
   /**
    * Synchronizes all cameras to the current master rotation and fov.
    *
-   * Each camera is locked at the origin (floating origin keeps it there)
-   * and shares the master orientation. Called automatically every frame.
+   * Rotation and fov are copied to all cameras. Position is NOT locked here —
+   * the FloatingOriginManager handles keeping cameras at origin by resetting
+   * their position each frame after accumulating movement deltas.
+   *
+   * Called automatically every frame via onBeforeRenderObservable.
    */
   public syncCameras(): void {
     if (this.disposed) return;
     for (const cam of this.allCameras) {
-      cam.position.set(0, 0, 0);
       cam.rotationQuaternion!.copyFrom(this.masterRotation);
       cam.fov = this.fov;
     }

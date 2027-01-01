@@ -7,7 +7,7 @@ tags:
   - feature
   - high
 created: 2026-12-31T00:57:51.388Z
-updated: 2027-01-01T01:55:14.932Z
+updated: 2027-01-01T03:38:17.834Z
 ---
 
 # Implement layered camera rig (frustum tier stacking with layerMask)
@@ -38,6 +38,9 @@ RenderLayers bitmask: SKYBOX 0x1, MACRO 0x2, LOCAL 0x4, COCKPIT 0x8. Every mesh 
 - author: Echo
   date: 2026-12-31T17:55:00.000Z
   All subtasks complete. Created RenderLayers.ts (SKYBOX/MACRO/LOCAL/COCKPIT bitmask), LayeredCameraRig.ts (4 UniversalCameras with depth-clear compositing), assigned layerMasks to Starfield/Sun/Mercury/orbit-line, applied logarithmic depth to MACRO materials, integrated rig into Main.ts with input camera feeding masterRotation. 22 new unit tests, 431 total passing. Coverage 98.99%/95.78%/99.46%/99.25%. Visually verified: starfield + sun + orbit line render cleanly with no Z-fighting or flicker.
+- author: Echo
+  date: 2027-01-01T03:25:00.000Z
+  Fixed input handling: replaced Babylon's multi-camera input system (which doesn't process inputs for non-first cameras in activeCameras) with manual WASD/mouse event listeners that directly drive the rig's masterRotation and floating origin. Set initial camera position to (0,0,-600) so the sun is visible on startup (camera was starting inside the sun at origin). All controls verified working: pointer lock, WASD movement, mouse rotation.
 
 ## History
 

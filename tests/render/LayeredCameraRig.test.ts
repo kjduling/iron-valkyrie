@@ -105,11 +105,14 @@ describe('LayeredCameraRig', () => {
       rig.dispose();
     });
 
-    it('all cameras have inputs cleared', () => {
+    it('sky, local, and cockpit cameras have inputs cleared; macro preserves inputs', () => {
       const rig = new LayeredCameraRig(scene);
-      for (const cam of rig.allCameras) {
-        expect(Object.keys(cam.inputs.attached).length).toBe(0);
-      }
+      // Sky, local, and cockpit should have no inputs.
+      expect(Object.keys(rig.skyCamera.inputs.attached).length).toBe(0);
+      expect(Object.keys(rig.localCamera.inputs.attached).length).toBe(0);
+      expect(Object.keys(rig.cockpitCamera.inputs.attached).length).toBe(0);
+      // Macro camera preserves inputs (it serves as the input driver).
+      expect(Object.keys(rig.macroCamera.inputs.attached).length).toBeGreaterThan(0);
       rig.dispose();
     });
 
@@ -133,16 +136,15 @@ describe('LayeredCameraRig', () => {
   });
 
   describe('syncCameras', () => {
-    it('locks all camera positions at origin', () => {
+    it('does not lock camera positions (FloatingOriginManager handles this)', () => {
       const rig = new LayeredCameraRig(scene);
-      // Move a camera away to verify sync resets it.
+      // Move a camera away; syncCameras should NOT reset it.
       rig.macroCamera.position.set(999, 999, 999);
       rig.syncCameras();
-      for (const cam of rig.allCameras) {
-        expect(cam.position.x).toBe(0);
-        expect(cam.position.y).toBe(0);
-        expect(cam.position.z).toBe(0);
-      }
+      // Position should remain unchanged (FloatingOriginManager resets it).
+      expect(rig.macroCamera.position.x).toBe(999);
+      expect(rig.macroCamera.position.y).toBe(999);
+      expect(rig.macroCamera.position.z).toBe(999);
       rig.dispose();
     });
 
@@ -201,14 +203,16 @@ describe('LayeredCameraRig', () => {
   });
 
   describe('render loop sync', () => {
-    it('onBeforeRenderObservable triggers syncCameras', () => {
+    it('onBeforeRenderObservable triggers syncCameras (rotation/fov only)', () => {
       const rig = new LayeredCameraRig(scene);
-      // Move a camera away, then trigger the render observer.
+      // Set a non-identity rotation, then trigger the render observer.
+      Quaternion.RotationAxisToRef(Vector3.Up(), Math.PI / 4, rig.masterRotation);
+      scene.onBeforeRenderObservable.notifyObservers(scene);
+      // Rotation should be synced, but position should NOT be reset.
       rig.localCamera.position.set(42, 42, 42);
       scene.onBeforeRenderObservable.notifyObservers(scene);
-      expect(rig.localCamera.position.x).toBe(0);
-      expect(rig.localCamera.position.y).toBe(0);
-      expect(rig.localCamera.position.z).toBe(0);
+      expect(rig.localCamera.position.x).toBe(42);
+      expect(rig.localCamera.rotationQuaternion!.y).toBeCloseTo(rig.masterRotation.y, 6);
       rig.dispose();
     });
   });
