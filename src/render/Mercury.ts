@@ -25,6 +25,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
 import { CELESTIAL_EPOCH_MS, TWO_PI, deltaDaysBetween, wrapAngleTwoPi } from './CelestialEpoch.js';
 import { DoubleVector3 } from './DoubleVector3.js';
+import { RenderLayers } from './RenderLayers.js';
 import type { ISpatialEntity } from './ISpatialEntity.js';
 import type { IMercury } from './IMercury.js';
 /** Degrees to radians conversion factor. */
@@ -214,7 +215,9 @@ export class Mercury implements IMercury, ISpatialEntity {
     const material = new StandardMaterial(MERCURY_MATERIAL_NAME, scene);
     material.diffuseTexture = new Texture(MERCURY_CONSTANTS.textureUrl, scene);
     material.specularColor = new Color3(0.1, 0.1, 0.1);
+    material.useLogarithmicDepth = true;
     mesh.material = material;
+    mesh.layerMask = RenderLayers.MACRO;
     // Tilt pivot: spin happens on the mesh's local Y, the pivot applies the
     // real axial tilt in world space regardless of mesh Euler order.
     const tiltNode = new TransformNode(MERCURY_TILT_NODE_NAME, scene);
@@ -249,6 +252,7 @@ export class Mercury implements IMercury, ISpatialEntity {
     const { r, g, b } = MERCURY_CONSTANTS.orbitLineColor;
     line.color = new Color3(r, g, b);
     line.isPickable = false;
+    line.layerMask = RenderLayers.MACRO;
     return line;
   }
   /** Unique identifier for this spatial entity. */

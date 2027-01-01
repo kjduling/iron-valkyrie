@@ -7,7 +7,8 @@ tags:
   - high
 progress: 1
 created: 2026-12-31T00:57:51.205Z
-updated: 2026-12-31T19:44:44.245Z
+updated: 2027-01-01T00:37:11.534Z
+completed: 2027-01-01T00:37:11.534Z
 ---
 
 # Implement 64-bit floating origin system (DoubleVector3 + FloatingOriginManager)
@@ -65,4 +66,9 @@ Key rules from the blueprint: the Babylon camera MUST always sit at (0,0,0) with
   date: 2026-12-31T19:44:44.245Z
   fromProgress: 0
   toProgress: 1
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T00:37:11.534Z
+  fromColumn: Backlog
+  toColumn: Done
   author: Kevin J. Duling

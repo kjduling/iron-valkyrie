@@ -17,6 +17,7 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
 import { DoubleVector3 } from './DoubleVector3.js';
+import { RenderLayers } from './RenderLayers.js';
 import type { ISpatialEntity } from './ISpatialEntity.js';
 import type { ISun } from './ISun.js';
 /** Seconds in one real-world day. */
@@ -72,7 +73,9 @@ export class Sun implements ISun, ISpatialEntity {
     material.emissiveTexture = new Texture(SUN_CONSTANTS.textureUrl, scene);
     material.emissiveColor = Color3.White();
     material.disableLighting = true;
+    material.useLogarithmicDepth = true;
     mesh.material = material;
+    mesh.layerMask = RenderLayers.MACRO;
     const light = new PointLight(SUN_LIGHT_NAME, Vector3.Zero(), scene);
     light.intensity = SUN_CONSTANTS.lightIntensity;
     light.range = SUN_CONSTANTS.lightRange;

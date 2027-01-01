@@ -5,6 +5,7 @@
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Color4 } from '@babylonjs/core/Maths/math.color';
+import { Quaternion } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Debug/debugLayer';
 import { Logger, LogLevel } from './util/Logger.js';
 import { isDebugEnabled } from './DebugMode.js';
@@ -16,6 +17,7 @@ import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
 import { createMercury } from './render/Mercury.js';
 import { createFloatingOriginManager } from './render/FloatingOriginManager.js';
+import { createLayeredCameraRig } from './render/LayeredCameraRig.js';
 import {
   ImpostorBenchmark,
   BENCHMARK_CONSTANTS,
@@ -89,29 +91,46 @@ async function start(): Promise<void> {
   }
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0, 0, 0, 1);
-  const camera = createPreviewCamera(scene);
-  camera.layerMask = IMPOSTOR_BATCH_CONSTANTS.allLayerMask;
+
+  // Input camera: handles WASD/mouse but is NOT in scene.activeCameras.
+  // Its position drives the floating origin; its rotation drives the rig.
+  const inputCamera = createPreviewCamera(scene);
+  inputCamera.layerMask = IMPOSTOR_BATCH_CONSTANTS.allLayerMask;
+
+  // Layered camera rig: 4 tier cameras in scene.activeCameras.
+  const cameraRig = createLayeredCameraRig(scene);
+
   createPlaceholderLight(scene);
   const starfield: IStarfield = createStarfield(scene);
-  starfield.updateCamera(camera);
   const sun: ISun = createSun(scene);
   const mercury: IMercury = createMercury(scene);
-  // Floating origin: camera stays at (0,0,0) in visual space; entities
+
+  // Floating origin: tracks the input camera's position delta; entities
   // carry true float64 positions synced as camera-relative offsets.
-  const floatingOrigin = createFloatingOriginManager(scene, camera);
+  const floatingOrigin = createFloatingOriginManager(scene, inputCamera);
   floatingOrigin.register(sun as unknown as ISpatialEntity);
   floatingOrigin.register(mercury as unknown as ISpatialEntity);
+
   // Spike: impostor batching benchmark. Toggle with B (technique) and
   // G (log results); see design/Notes.md batching section.
   const benchmark = new ImpostorBenchmark(scene);
   let benchmarkTechnique: BenchmarkTechnique = 'thinInstance';
   benchmark.setTechnique(benchmarkTechnique);
   let benchmarkStart = 0;
+
   engine.runRenderLoop(() => {
-    starfield.updateCamera(camera);
+    // Feed input camera orientation into the rig before rendering.
+    // FreeCamera uses Euler rotation by default; convert to quaternion.
+    if (inputCamera.rotationQuaternion) {
+      cameraRig.masterRotation.copyFrom(inputCamera.rotationQuaternion);
+    } else {
+      Quaternion.FromEulerVectorToRef(inputCamera.rotation, cameraRig.masterRotation);
+    }
+    // Starfield follows the input camera's view direction.
+    starfield.updateCamera(inputCamera);
     sun.update(engine.getDeltaTime() / 1000);
     mercury.update(engine.getDeltaTime() / 1000);
-    benchmark.update(camera);
+    benchmark.update(inputCamera);
     if (benchmark.isRunning) {
       const elapsed = (performance.now() - benchmarkStart) / 1000;
       if (elapsed >= BENCHMARK_CONSTANTS.sampleSeconds) {

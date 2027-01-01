@@ -26,6 +26,7 @@ import {
   raDecToUnitVector,
   starQuadHalfSize,
 } from './StarMath.js';
+import { RenderLayers } from './RenderLayers.js';
 /** Concrete {@link IStarfield} implementation that renders catalog stars as quads. */
 export class Starfield implements IStarfield {
   /** Catalog stars sorted dimmest-to-brightest for draw order. */
@@ -134,6 +135,7 @@ export class Starfield implements IStarfield {
     vertexData.colors = colors;
     vertexData.applyToMesh(mesh);
     mesh.alwaysSelectAsActiveMesh = true;
+    mesh.layerMask = RenderLayers.SKYBOX;
     this.mesh = mesh;
     this.positions = positions;
     const material = new StandardMaterial(STARFIELD_MATERIAL_NAME, scene);

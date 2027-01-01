@@ -1,10 +1,13 @@
 ---
+progress: 1
+completeSubTasks: true
+assigned: Echo
+started: 2026-12-31T00:00:00.000Z
 tags:
   - feature
   - high
-progress: 0
 created: 2026-12-31T00:57:51.388Z
-updated: 2026-12-31T01:12:28.450Z
+updated: 2027-01-01T01:55:14.932Z
 ---
 
 # Implement layered camera rig (frustum tier stacking with layerMask)
@@ -15,13 +18,13 @@ RenderLayers bitmask: SKYBOX 0x1, MACRO 0x2, LOCAL 0x4, COCKPIT 0x8. Every mesh 
 
 ## Sub-tasks
 
-- [ ] Define RenderLayers constants module (SKYBOX/MACRO/LOCAL/COCKPIT bitmask)
-- [ ] Assign layerMask explicitly to every existing mesh: Starfield.ts sky sphere, Sun.ts, Mercury.ts, and the Mercury orbit line
-- [ ] Build LayeredCameraRig class: 4 UniversalCameras (sky 0.1-100, macro 100-1e8, local 1-50000, cockpit 0.05-20), inputs cleared, position locked to origin, driven by shared masterRotation quaternion + fov
-- [ ] Wire scene.activeCameras with correct order and the depth-clearing observable between tiers
-- [ ] Apply material.useLogarithmicDepth=true on all MACRO-tier materials; evaluate engine.useReverseDepthBuffer for the WebGPU engine candidate
-- [ ] Unit tests: layer assignments, camera count/order, position locked at origin, rotation sync, disposal
-- [ ] Verify visually in browser: skybox, planets and orbit lines render with no Z-fighting and no double-clear flicker; typecheck/lint/tests pass
+- [x] Define RenderLayers constants module (SKYBOX/MACRO/LOCAL/COCKPIT bitmask)
+- [x] Assign layerMask explicitly to every existing mesh: Starfield.ts sky sphere, Sun.ts, Mercury.ts, and the Mercury orbit line
+- [x] Build LayeredCameraRig class: 4 UniversalCameras (sky 0.1-100, macro 100-1e8, local 1-50000, cockpit 0.05-20), inputs cleared, position locked to origin, driven by shared masterRotation quaternion + fov
+- [x] Wire scene.activeCameras with correct order and the depth-clearing observable between tiers
+- [x] Apply material.useLogarithmicDepth=true on all MACRO-tier materials; evaluate engine.useReverseDepthBuffer for the WebGPU engine candidate
+- [x] Unit tests: layer assignments, camera count/order, position locked at origin, rotation sync, disposal
+- [x] Verify visually in browser: skybox, planets and orbit lines render with no Z-fighting and no double-clear flicker; typecheck/lint/tests pass
 
 ## Relations
 
@@ -30,6 +33,12 @@ RenderLayers bitmask: SKYBOX 0x1, MACRO 0x2, LOCAL 0x4, COCKPIT 0x8. Every mesh 
 - [blocks spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching](spike-benchmark-thin-instance-vs-sprite-manager-impostor-batching.md)
 - [blocks migrate-game-scale-to-1-1-1-scene-unit-1-meter](migrate-game-scale-to-1-1-1-scene-unit-1-meter.md)
 
+## Comments
+
+- author: Echo
+  date: 2026-12-31T17:55:00.000Z
+  All subtasks complete. Created RenderLayers.ts (SKYBOX/MACRO/LOCAL/COCKPIT bitmask), LayeredCameraRig.ts (4 UniversalCameras with depth-clear compositing), assigned layerMasks to Starfield/Sun/Mercury/orbit-line, applied logarithmic depth to MACRO materials, integrated rig into Main.ts with input camera feeding masterRotation. 22 new unit tests, 431 total passing. Coverage 98.99%/95.78%/99.46%/99.25%. Visually verified: starfield + sun + orbit line render cleanly with no Z-fighting or flicker.
+
 ## History
 
 - type: created
@@ -37,4 +46,19 @@ RenderLayers bitmask: SKYBOX 0x1, MACRO 0x2, LOCAL 0x4, COCKPIT 0x8. Every mesh 
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T00:56:23.623Z
+  fromColumn: Backlog
+  toColumn: In Progress
+  author: Kevin J. Duling
+- type: progress
+  date: 2027-01-01T01:54:58.300Z
+  fromProgress: 0
+  toProgress: 1
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T01:55:14.851Z
+  fromColumn: In Progress
+  toColumn: In Review
   author: Kevin J. Duling
