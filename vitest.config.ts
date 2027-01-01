@@ -25,7 +25,9 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       // The browser bootstrap entry is DOM glue with no testable logic; the
       // simulation layer under src/ is DOM-free by design and fully covered.
-      exclude: ['src/Main.ts'],
+      // KeyboardMouseAdapter is also DOM glue (event listeners, pointer lock)
+      // with its action resolution logic tested via the InputMapper.
+      exclude: ['src/Main.ts', 'src/input/KeyboardMouseAdapter.ts'],
       // 95% across the board — enforced by `vitest run --coverage` in the
       // pre-push hook and CI (implementation plan, Code Conventions rule 3).
       thresholds: {
