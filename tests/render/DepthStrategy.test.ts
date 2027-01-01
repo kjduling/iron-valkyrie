@@ -18,6 +18,9 @@ import {
   runDepthPrecisionTest,
 } from '../../src/render/DepthStrategy.js';
 
+/** Camera shape configureCameraForTier expects; tests pass minimal stubs. */
+type TierCamera = Parameters<typeof configureCameraForTier>[0];
+
 describe('Depth Strategy Configuration', () => {
   describe('Render Tiers', () => {
     it('should have three tiers: Cockpit, Local Space, Macro Space', () => {
@@ -74,7 +77,7 @@ describe('Depth Strategy Configuration', () => {
         layerMask: 0x0fffffff,
       };
 
-      configureCameraForTier(camera as any, tier);
+      configureCameraForTier(camera as TierCamera, tier);
 
       expect(camera.minZ).toBe(tier.minZ);
       expect(camera.maxZ).toBe(tier.maxZ);
@@ -89,7 +92,7 @@ describe('Depth Strategy Configuration', () => {
         layerMask: 0x0fffffff,
       };
 
-      configureCameraForTier(camera as any, tier);
+      configureCameraForTier(camera as TierCamera, tier);
 
       expect(camera.minZ).toBe(tier.minZ);
       expect(camera.maxZ).toBe(tier.maxZ);

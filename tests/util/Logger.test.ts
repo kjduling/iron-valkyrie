@@ -178,8 +178,8 @@ describe('Logger', () => {
         expect(consoleInfoSpy).toHaveBeenCalledWith('[]', 'info message', { key: 'value' }, 123);
       });
       it('should handle null and undefined messages', () => {
-        Logger.info(null as any);
-        Logger.info(undefined as any);
+        Logger.info(null);
+        Logger.info(undefined);
         expect(consoleInfoSpy).toHaveBeenCalledTimes(2);
         expect(consoleInfoSpy).toHaveBeenCalledWith('[]', null);
         expect(consoleInfoSpy).toHaveBeenCalledWith('[]', undefined);
@@ -191,8 +191,8 @@ describe('Logger', () => {
         expect(consoleDebugSpy).toHaveBeenCalledWith('[]', 'debug message', { data: 'test' });
       });
       it('should handle null and undefined data', () => {
-        Logger.debug('message', null as any);
-        Logger.debug('message', undefined as any);
+        Logger.debug('message', null);
+        Logger.debug('message', undefined);
         expect(consoleDebugSpy).toHaveBeenCalledTimes(2);
       });
     });
@@ -202,8 +202,8 @@ describe('Logger', () => {
         expect(consoleWarnSpy).toHaveBeenCalledWith('[]', 'warning message');
       });
       it('should handle null and undefined messages', () => {
-        Logger.warn(null as any);
-        Logger.warn(undefined as any);
+        Logger.warn(null);
+        Logger.warn(undefined);
         expect(consoleWarnSpy).toHaveBeenCalledTimes(2);
       });
     });
@@ -213,8 +213,8 @@ describe('Logger', () => {
         expect(consoleErrorSpy).toHaveBeenCalledWith('[]', 'error message', expect.any(Error));
       });
       it('should handle null and undefined error objects', () => {
-        Logger.error('error message', null as any);
-        Logger.error('error message', undefined as any);
+        Logger.error('error message', null);
+        Logger.error('error message', undefined);
         expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
       });
       it('should log errors at ERROR level', () => {
@@ -399,7 +399,7 @@ describe('Logger', () => {
       Logger.setTimestampFormat(LogTimestampFormat.OFF);
     });
     it('should handle circular references', () => {
-      const circular: any = { name: 'test' };
+      const circular: { name: string; self?: unknown } = { name: 'test' };
       circular.self = circular;
       expect(() => Logger.info('circular', circular)).not.toThrow();
       expect(consoleInfoSpy).toHaveBeenCalled();

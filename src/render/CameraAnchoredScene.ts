@@ -22,6 +22,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { PointLight } from '@babylonjs/core/Lights/pointLight';
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { DoubleVector3 } from './DoubleVector3.js';
 import { mercuryPositionAtDays1to1, MERCURY_1TO1_CONSTANTS } from './MercuryOrbit1to1.js';
 
@@ -87,7 +88,7 @@ export class CameraAnchoredScene {
    *
    * @param engine - Babylon engine
    */
-  public constructor(engine: any) {
+  public constructor(engine: AbstractEngine) {
     this.scene = new Scene(engine);
     this.scene.clearColor = new Color4(0, 0, 0, 1);
 
@@ -188,6 +189,6 @@ export class CameraAnchoredScene {
  * @param engine - Babylon engine
  * @returns Camera-anchored scene
  */
-export function createCameraAnchoredScene(engine: any): CameraAnchoredScene {
+export function createCameraAnchoredScene(engine: AbstractEngine): CameraAnchoredScene {
   return new CameraAnchoredScene(engine);
 }

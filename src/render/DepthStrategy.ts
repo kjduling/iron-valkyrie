@@ -63,6 +63,9 @@ export const RENDER_TIERS: RenderTier[] = [
   },
 ];
 
+/** An engine exposing the reverse depth buffer toggle (WebGPU-capable engines). */
+type ReverseDepthCapableEngine = AbstractEngine & { useReverseDepthBuffer: boolean };
+
 /**
  * Configures an engine for reverse depth buffer (WebGPU).
  *
@@ -72,7 +75,7 @@ export const RENDER_TIERS: RenderTier[] = [
 export function configureReverseDepthBuffer(engine: AbstractEngine): boolean {
   // Check if engine supports reverse depth buffer
   if ('useReverseDepthBuffer' in engine) {
-    (engine as any).useReverseDepthBuffer = true;
+    (engine as ReverseDepthCapableEngine).useReverseDepthBuffer = true;
     Logger.info('Reverse depth buffer enabled (WebGPU)');
     return true;
   }

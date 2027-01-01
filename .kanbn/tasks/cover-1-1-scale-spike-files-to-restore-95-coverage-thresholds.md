@@ -44,6 +44,9 @@ The 1:1-scale spike (camera-anchored rendering, DoubleVector3, MercuryOrbit1to1,
   - vitest mockRestore() clears mock.calls — snapshot call history BEFORE restoring.
   - Babylon 9 masks Material.useLogarithmicDepth to false on engines without fragment-depth support (NullEngine), so that assertion uses a plain material stand-in to verify our function's contract.
   - Remaining uncovered lines are the direct-execution guards (import.meta.url checks), unreachable under vitest by design.
+- author: Echo
+  date: 2027-01-01T00:15:55.492Z
+  Follow-up (Kevin requested): eliminated all 14 no-explicit-any warnings — eslint now runs fully clean (0 errors, 0 warnings) across src and tests. Changes: CameraAnchoredScene engine params typed as AbstractEngine; DepthStrategy.configureReverseDepthBuffer uses a ReverseDepthCapableEngine intersection type instead of `as any`; DepthStrategy.test camera stubs cast via Parameters<typeof configureCameraForTier>[0]; Logger.test dropped 8 unneeded casts (methods accept unknown) and typed the circular-reference fixture. Full suite still 412/412 green, tsc clean.
 
 ## History
 
