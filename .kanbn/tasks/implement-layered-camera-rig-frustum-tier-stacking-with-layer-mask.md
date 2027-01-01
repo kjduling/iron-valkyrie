@@ -7,7 +7,8 @@ tags:
   - feature
   - high
 created: 2026-12-31T00:57:51.388Z
-updated: 2027-01-01T03:38:17.834Z
+updated: 2027-01-01T03:49:23.868Z
+completed: 2027-01-01T03:49:23.868Z
 ---
 
 # Implement layered camera rig (frustum tier stacking with layerMask)
@@ -64,4 +65,9 @@ RenderLayers bitmask: SKYBOX 0x1, MACRO 0x2, LOCAL 0x4, COCKPIT 0x8. Every mesh 
   date: 2027-01-01T01:55:14.851Z
   fromColumn: In Progress
   toColumn: In Review
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-01T03:49:23.868Z
+  fromColumn: In Review
+  toColumn: Done
   author: Kevin J. Duling
