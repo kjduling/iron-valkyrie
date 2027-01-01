@@ -182,7 +182,7 @@ export class FloatingOriginManager {
     for (const entity of this.entities) {
       const relative = entity.worldPosition.toCameraRelative(this.cameraWorldPos);
       entity.visualNode.position.set(relative.x, relative.y, relative.z);
-      const dist = Math.sqrt(relative.x ** 2 + relative.y ** 2 + relative.z ** 2);
+      const dist = Math.hypot(relative.x, relative.y, relative.z);
       if (dist > FLOATING_ORIGIN_CONSTANTS.maxSafeRelativeDistance) {
         Logger.warn('FloatingOriginManager.syncVisualTransforms: entity beyond safe range', {
           entityId: entity.id,

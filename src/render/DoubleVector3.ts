@@ -102,7 +102,7 @@ export class DoubleVector3 {
     const dx = this.x - other.x;
     const dy = this.y - other.y;
     const dz = this.z - other.z;
-    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    return Math.hypot(dx, dy, dz);
   }
 
   /**
@@ -111,7 +111,7 @@ export class DoubleVector3 {
    * @returns Vector length in simulation units.
    */
   public magnitude(): number {
-    return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+    return Math.hypot(this.x, this.y, this.z);
   }
 
   /**

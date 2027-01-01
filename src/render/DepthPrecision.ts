@@ -6,6 +6,17 @@
  */
 
 /**
+ * Classifies Z-fighting risk from depth precision relative to the assumed
+ * surface separation (1 cm): HIGH when precision exceeds the separation,
+ * MEDIUM when it exceeds a tenth of it, LOW otherwise.
+ */
+function zFightRisk(precision: number, separation: number): 'HIGH' | 'MEDIUM' | 'LOW' {
+  if (precision > separation) return 'HIGH';
+  if (precision > separation / 10) return 'MEDIUM';
+  return 'LOW';
+}
+
+/**
  * Depth precision analysis for standard 24-bit depth buffer.
  *
  * Standard depth buffer precision degrades exponentially with distance:
@@ -109,26 +120,9 @@ export function analyzeReverseDepthPrecision(
   midPrecision: number;
   safeRange: number;
 } {
-  // Reverse depth: 24-bit precision, but reversed
-  const bits = 24;
-
-  // Precision is still exponential, but distributed differently
-  // Near plane (depth=1.0): high precision
-  // Far plane (depth=0.0): low precision
-  const nearPrecision = minZ * 2 ** -bits;
-  const farPrecision = maxZ * 2 ** -bits;
-  const midDistance = Math.sqrt(minZ * maxZ);
-  const midPrecision = midDistance * 2 ** -bits;
-
-  // Safe range is similar to standard depth
-  const safeRange = 2 ** bits;
-
-  return {
-    nearPrecision,
-    farPrecision,
-    midPrecision,
-    safeRange,
-  };
+  // Reverse depth shares the standard 24-bit precision envelope; only the
+  // mapping direction changes (near→1.0, far→0.0), not the precision math.
+  return analyzeStandardDepthPrecision(minZ, maxZ);
 }
 
 /**
@@ -163,12 +157,12 @@ export function compareDepthPrecision(): void {
     const logPrecision = distance * 1e-7;
     const revPrecision = distance * 2 ** -24;
 
-    const best =
-      stdPrecision < logPrecision && stdPrecision < revPrecision
-        ? 'Standard'
-        : logPrecision < stdPrecision && logPrecision < revPrecision
-          ? 'Logarithmic'
-          : 'Reverse';
+    let best = 'Reverse';
+    if (stdPrecision < logPrecision && stdPrecision < revPrecision) {
+      best = 'Standard';
+    } else if (logPrecision < stdPrecision && logPrecision < revPrecision) {
+      best = 'Logarithmic';
+    }
 
     console.log(
       `${label.padEnd(18)} | ${stdPrecision.toExponential(2).padEnd(12)} | ${logPrecision.toExponential(2).padEnd(15)} | ${revPrecision.toExponential(2).padEnd(11)} | ${best}`,
@@ -216,10 +210,8 @@ export function testZFightingRisk(): void {
     const stdPrecision = distance * 2 ** -24;
     const logPrecision = distance * 1e-7;
 
-    const stdRisk =
-      stdPrecision > separation ? 'HIGH' : stdPrecision > separation / 10 ? 'MEDIUM' : 'LOW';
-    const logRisk =
-      logPrecision > separation ? 'HIGH' : logPrecision > separation / 10 ? 'MEDIUM' : 'LOW';
+    const stdRisk = zFightRisk(stdPrecision, separation);
+    const logRisk = zFightRisk(logPrecision, separation);
 
     console.log(`${label.padEnd(13)} | ${stdRisk.padEnd(21)} | ${logRisk}`);
   }

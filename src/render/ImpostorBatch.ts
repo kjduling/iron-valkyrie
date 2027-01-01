@@ -148,6 +148,49 @@ export class ThinInstanceImpostorBatch {
   }
 
   /**
+   * Writes one camera-facing instance matrix (billboard rotation scaled by
+   * diameter, translation by the clamped offset) into the matrix buffer.
+   *
+   * @returns The slot index written (the previous `activeCount`).
+   */
+  private writeInstanceMatrix(
+    buf: Float32Array,
+    slot: number,
+    diameter: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    r00: number,
+    r01: number,
+    r02: number,
+    r10: number,
+    r11: number,
+    r12: number,
+    r20: number,
+    r21: number,
+    r22: number,
+  ): number {
+    const offset = slot * 16;
+    buf[offset] = r00 * diameter;
+    buf[offset + 1] = r01 * diameter;
+    buf[offset + 2] = r02 * diameter;
+    buf[offset + 3] = 0;
+    buf[offset + 4] = r10 * diameter;
+    buf[offset + 5] = r11 * diameter;
+    buf[offset + 6] = r12 * diameter;
+    buf[offset + 7] = 0;
+    buf[offset + 8] = r20 * diameter;
+    buf[offset + 9] = r21 * diameter;
+    buf[offset + 10] = r22 * diameter;
+    buf[offset + 11] = 0;
+    buf[offset + 12] = dx;
+    buf[offset + 13] = dy;
+    buf[offset + 14] = dz;
+    buf[offset + 15] = 1;
+    return slot;
+  }
+
+  /**
    * Rebuilds the instance matrices and colors for one frame.
    *
    * @param items - Impostors to draw; invisible items are skipped.
@@ -171,14 +214,13 @@ export class ThinInstanceImpostorBatch {
     const colors = this.colorBuffer;
     let activeCount = 0;
 
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i];
+    for (const item of items) {
       if (!item.visible) continue;
 
       let dx = item.x - camera.x;
       let dy = item.y - camera.y;
       let dz = item.z - camera.z;
-      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const dist = Math.hypot(dx, dy, dz);
 
       const pixelSize = apparentPixelSize(item.radius, dist, tanHalfFov, camera.viewportHeightPx);
       if (pixelSize < subPixelCullPx) continue;
@@ -192,31 +234,30 @@ export class ThinInstanceImpostorBatch {
         diameter *= ratio;
       }
 
-      const offset = activeCount * 16;
-      buf[offset] = r00 * diameter;
-      buf[offset + 1] = r01 * diameter;
-      buf[offset + 2] = r02 * diameter;
-      buf[offset + 3] = 0;
-      buf[offset + 4] = r10 * diameter;
-      buf[offset + 5] = r11 * diameter;
-      buf[offset + 6] = r12 * diameter;
-      buf[offset + 7] = 0;
-      buf[offset + 8] = r20 * diameter;
-      buf[offset + 9] = r21 * diameter;
-      buf[offset + 10] = r22 * diameter;
-      buf[offset + 11] = 0;
-      buf[offset + 12] = dx;
-      buf[offset + 13] = dy;
-      buf[offset + 14] = dz;
-      buf[offset + 15] = 1;
-
+      activeCount = this.writeInstanceMatrix(
+        buf,
+        activeCount,
+        diameter,
+        dx,
+        dy,
+        dz,
+        r00,
+        r01,
+        r02,
+        r10,
+        r11,
+        r12,
+        r20,
+        r21,
+        r22,
+      );
       const cOffset = activeCount * 4;
       const col = item.color;
       const alpha = Math.min(1.0, pixelSize / alphaRampPx);
-      colors[cOffset] = col ? col.r : 1.0;
-      colors[cOffset + 1] = col ? col.g : 1.0;
-      colors[cOffset + 2] = col ? col.b : 1.0;
-      colors[cOffset + 3] = (col ? col.a : 1.0) * alpha;
+      colors[cOffset] = col?.r ?? 1.0;
+      colors[cOffset + 1] = col?.g ?? 1.0;
+      colors[cOffset + 2] = col?.b ?? 1.0;
+      colors[cOffset + 3] = (col?.a ?? 1.0) * alpha;
 
       activeCount += 1;
     }
@@ -322,7 +363,7 @@ export class SpriteAtlasImpostorBatch {
     for (let i = 0; i < this.entries.length; i += 1) {
       const sprite = this.entries[i];
       const item = items[i];
-      if (!item || !item.visible) {
+      if (!item?.visible) {
         sprite.isVisible = false;
         continue;
       }
@@ -330,7 +371,7 @@ export class SpriteAtlasImpostorBatch {
       let dx = item.x - camera.x;
       let dy = item.y - camera.y;
       let dz = item.z - camera.z;
-      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const dist = Math.hypot(dx, dy, dz);
 
       const pixelSize = apparentPixelSize(item.radius, dist, tanHalfFov, camera.viewportHeightPx);
       if (pixelSize < subPixelCullPx) {

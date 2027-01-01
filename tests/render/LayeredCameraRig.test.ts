@@ -62,7 +62,7 @@ describe('LayeredCameraRig', () => {
   describe('construction', () => {
     it('creates exactly 4 cameras', () => {
       const rig = new LayeredCameraRig(scene);
-      expect(rig.allCameras.length).toBe(4);
+      expect(rig.allCameras).toHaveLength(4);
       rig.dispose();
     });
 
@@ -108,9 +108,9 @@ describe('LayeredCameraRig', () => {
     it('sky, local, and cockpit cameras have inputs cleared; macro preserves inputs', () => {
       const rig = new LayeredCameraRig(scene);
       // Sky, local, and cockpit should have no inputs.
-      expect(Object.keys(rig.skyCamera.inputs.attached).length).toBe(0);
-      expect(Object.keys(rig.localCamera.inputs.attached).length).toBe(0);
-      expect(Object.keys(rig.cockpitCamera.inputs.attached).length).toBe(0);
+      expect(Object.keys(rig.skyCamera.inputs.attached)).toHaveLength(0);
+      expect(Object.keys(rig.localCamera.inputs.attached)).toHaveLength(0);
+      expect(Object.keys(rig.cockpitCamera.inputs.attached)).toHaveLength(0);
       // Macro camera preserves inputs (it serves as the input driver).
       expect(Object.keys(rig.macroCamera.inputs.attached).length).toBeGreaterThan(0);
       rig.dispose();
@@ -176,7 +176,7 @@ describe('LayeredCameraRig', () => {
       const rig = new LayeredCameraRig(scene);
       rig.dispose();
       // Should not throw.
-      rig.syncCameras();
+      expect(() => rig.syncCameras()).not.toThrow();
     });
   });
 
@@ -190,14 +190,18 @@ describe('LayeredCameraRig', () => {
     it('depth-clear callback fires for non-sky cameras', () => {
       const rig = new LayeredCameraRig(scene);
       // Trigger the observable with a non-sky camera to exercise the clear branch.
-      scene.onBeforeCameraRenderObservable.notifyObservers(rig.macroCamera);
+      expect(() =>
+        scene.onBeforeCameraRenderObservable.notifyObservers(rig.macroCamera),
+      ).not.toThrow();
       rig.dispose();
     });
 
     it('depth-clear callback skips sky camera', () => {
       const rig = new LayeredCameraRig(scene);
       // Trigger with sky camera — should not call engine.clear.
-      scene.onBeforeCameraRenderObservable.notifyObservers(rig.skyCamera);
+      expect(() =>
+        scene.onBeforeCameraRenderObservable.notifyObservers(rig.skyCamera),
+      ).not.toThrow();
       rig.dispose();
     });
   });
@@ -221,7 +225,7 @@ describe('LayeredCameraRig', () => {
     it('clears scene.activeCameras on dispose', () => {
       const rig = new LayeredCameraRig(scene);
       rig.dispose();
-      expect(scene.activeCameras!.length).toBe(0);
+      expect(scene.activeCameras!).toHaveLength(0);
     });
 
     it('is idempotent (double dispose does not throw)', () => {
@@ -235,7 +239,7 @@ describe('LayeredCameraRig', () => {
     it('returns a live rig', () => {
       const rig = createLayeredCameraRig(scene);
       expect(rig).toBeInstanceOf(LayeredCameraRig);
-      expect(rig.allCameras.length).toBe(4);
+      expect(rig.allCameras).toHaveLength(4);
       rig.dispose();
     });
   });

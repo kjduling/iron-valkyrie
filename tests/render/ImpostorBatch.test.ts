@@ -307,7 +307,7 @@ describe('ImpostorBatch', () => {
     it('produces deterministic impostor layouts for a fixed seed', () => {
       const a = generateImpostorItems(100, 42);
       const b = generateImpostorItems(100, 42);
-      expect(a.length).toBe(100);
+      expect(a).toHaveLength(100);
       for (let i = 0; i < 100; i += 1) {
         expect(a[i].x).toBe(b[i].x);
         expect(a[i].y).toBe(b[i].y);
@@ -318,7 +318,7 @@ describe('ImpostorBatch', () => {
 
     it('generates at least 5,000 impostors by default', () => {
       expect(BENCHMARK_CONSTANTS.impostorCount).toBeGreaterThanOrEqual(5000);
-      expect(generateImpostorItems(BENCHMARK_CONSTANTS.impostorCount).length).toBe(
+      expect(generateImpostorItems(BENCHMARK_CONSTANTS.impostorCount)).toHaveLength(
         BENCHMARK_CONSTANTS.impostorCount,
       );
     });

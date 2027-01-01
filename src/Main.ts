@@ -232,11 +232,14 @@ async function start(): Promise<void> {
       scene.debugLayer.hide();
       return;
     }
-    import('@babylonjs/inspector')
-      .then(() => scene.debugLayer.show())
-      .catch((error: unknown) => {
+    void (async () => {
+      try {
+        await import('@babylonjs/inspector');
+        await scene.debugLayer.show();
+      } catch (error: unknown) {
         Logger.warn('Failed to load the Babylon inspector', error);
-      });
+      }
+    })();
   });
   const overlay = document.getElementById('loading-overlay');
   if (overlay !== null) {

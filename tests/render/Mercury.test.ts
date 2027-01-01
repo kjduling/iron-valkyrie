@@ -292,7 +292,7 @@ describe('Mercury', () => {
       expect(line!.name).toBe(MERCURY_ORBIT_LINE_NAME);
       const positions = line!.getVerticesData('position')!;
       // 257 points (closed loop), 3 components each.
-      expect(positions.length).toBe((MERCURY_CONSTANTS.orbitLineSamples + 1) * 3);
+      expect(positions).toHaveLength((MERCURY_CONSTANTS.orbitLineSamples + 1) * 3);
       // Every point's distance from the focus (origin) stays within the
       // perihelion/aphelion envelope of the real ellipse.
       const perihelion = MERCURY_SEMI_MAJOR_AXIS_UNITS * (1 - MERCURY_CONSTANTS.eccentricity);
