@@ -40,15 +40,17 @@ completedColumns:
 - [add-neptune-s-ring-system-with-realistic-geometry](tasks/add-neptune-s-ring-system-with-realistic-geometry.md)
 - [add-orbital-plane-orientation-ascending-node-and-perihelion-for-all-planets-and-moons](tasks/add-orbital-plane-orientation-ascending-node-and-perihelion-for-all-planets-and-moons.md)
 - [derive-orbital-phase-and-spin-from-shared-utc-epoch-for-all-planets-and-moons](tasks/derive-orbital-phase-and-spin-from-shared-utc-epoch-for-all-planets-and-moons.md)
+- [add-debug-console-commands-set-player-position-and-friends](tasks/add-debug-console-commands-set-player-position-and-friends.md)
 
 ## Todo
 
-- [replace-orbit-lines-with-anti-aliased-greased-line-rendering](tasks/replace-orbit-lines-with-anti-aliased-greased-line-rendering.md)
 - [implement-far-plane-clamping-with-proportional-impostor-scaling](tasks/implement-far-plane-clamping-with-proportional-impostor-scaling.md)
 
 ## In Progress
 
 ## In Review
+
+- [replace-orbit-lines-with-anti-aliased-greased-line-rendering](tasks/replace-orbit-lines-with-anti-aliased-greased-line-rendering.md)
 
 ## Done
 

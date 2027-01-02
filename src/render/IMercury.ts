@@ -2,7 +2,7 @@
  * Public contract for the Mercury render layer.
  */
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
-import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
+import type { GreasedLineMesh } from '@babylonjs/core/Meshes/GreasedLine/greasedLineMesh';
 import type { DoubleVector3 } from './DoubleVector3.js';
 
 /**
@@ -14,8 +14,11 @@ import type { DoubleVector3 } from './DoubleVector3.js';
 export interface IMercury {
   /** Mercury's sphere mesh, or `null` after disposal. */
   readonly mesh: Mesh | null;
-  /** The orbit path line mesh, or `null` after disposal. */
-  readonly orbitLine: LinesMesh | null;
+  /**
+   * The orbit path line: an anti-aliased GreasedLine mesh built from
+   * orbit-local points, or `null` after disposal.
+   */
+  readonly orbitLine: GreasedLineMesh | null;
   /** True simulation position in float64 (meters from origin). */
   readonly worldPosition: DoubleVector3;
   /** Advances the orbit position and spin by the given time step, in seconds. */

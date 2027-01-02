@@ -13,18 +13,18 @@
  */
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import '@babylonjs/core/Meshes/Builders/sphereBuilder';
-import '@babylonjs/core/Meshes/Builders/linesBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
-import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
+import type { GreasedLineMesh } from '@babylonjs/core/Meshes/GreasedLine/greasedLineMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { Logger } from '../util/Logger.js';
 import { CELESTIAL_EPOCH_MS, TWO_PI, deltaDaysBetween, wrapAngleTwoPi } from './CelestialEpoch.js';
 import { DoubleVector3 } from './DoubleVector3.js';
+import { createOrbitLine } from './OrbitLineRenderer.js';
 import { RenderLayers } from './RenderLayers.js';
 import type { ISpatialEntity } from './ISpatialEntity.js';
 import type { IMercury } from './IMercury.js';
@@ -188,8 +188,8 @@ export function mercuryPositionAtDays(deltaDays: number): Vector3 {
 export class Mercury implements IMercury, ISpatialEntity {
   /** Mercury sphere mesh, or `null` after disposal. */
   private _mesh: Mesh | null = null;
-  /** Orbit path line, or `null` after disposal. */
-  private _orbitLine: LinesMesh | null = null;
+  /** Orbit path line (anti-aliased GreasedLine), or `null` after disposal. */
+  private _orbitLine: GreasedLineMesh | null = null;
   /** Tilt pivot parenting the mesh, or `null` after disposal. */
   private _tiltNode: TransformNode | null = null;
   /** Current simulation time in ms since the Unix epoch (float64). */
@@ -236,10 +236,16 @@ export class Mercury implements IMercury, ISpatialEntity {
   /**
    * Builds the elliptical orbit path line in the inclined orbital plane.
    *
+   * Points are generated with the same Kepler-element rotations as
+   * {@link mercuryPositionAtDays} (via orbitPointToEcliptic), so the line
+   * traces exactly the path Mercury flies, and stay in orbit-local space
+   * (sun-centered) for floating-origin precision. The line itself is an
+   * anti-aliased GreasedLine created by {@link createOrbitLine}.
+   *
    * @param scene - Scene that will own the line mesh.
    * @returns The created orbit line.
    */
-  private _buildOrbitLine(scene: Scene): LinesMesh {
+  private _buildOrbitLine(scene: Scene): GreasedLineMesh {
     const points: Vector3[] = [];
     const samples = MERCURY_CONSTANTS.orbitLineSamples;
     for (let i = 0; i <= samples; i++) {
@@ -248,12 +254,11 @@ export class Mercury implements IMercury, ISpatialEntity {
       const z = MERCURY_SEMI_MINOR_AXIS_UNITS * Math.sin(E);
       points.push(orbitPointToEcliptic(x, z));
     }
-    const line = MeshBuilder.CreateLines(MERCURY_ORBIT_LINE_NAME, { points }, scene);
-    const { r, g, b } = MERCURY_CONSTANTS.orbitLineColor;
-    line.color = new Color3(r, g, b);
-    line.isPickable = false;
-    line.layerMask = RenderLayers.MACRO;
-    return line;
+    return createOrbitLine(scene, {
+      name: MERCURY_ORBIT_LINE_NAME,
+      points,
+      color: MERCURY_CONSTANTS.orbitLineColor,
+    });
   }
   /** Unique identifier for this spatial entity. */
   public get id(): string {
@@ -280,7 +285,7 @@ export class Mercury implements IMercury, ISpatialEntity {
     return this._mesh;
   }
   /** The orbit path line mesh, or `null` after disposal. */
-  public get orbitLine(): LinesMesh | null {
+  public get orbitLine(): GreasedLineMesh | null {
     return this._orbitLine;
   }
   /**

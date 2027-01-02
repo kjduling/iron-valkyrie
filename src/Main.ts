@@ -16,9 +16,13 @@ import { WebGlEngineCandidate } from './engine/WebGlEngineCandidate.js';
 import { createPlaceholderLight } from './render/SceneFactory.js';
 import { createStarfield } from './render/Starfield.js';
 import { createSun } from './render/Sun.js';
-import { createMercury } from './render/Mercury.js';
-import { createFloatingOriginManager } from './render/FloatingOriginManager.js';
-import { createLayeredCameraRig } from './render/LayeredCameraRig.js';
+import { createMercury, MERCURY_RADIUS_UNITS } from './render/Mercury.js';
+import {
+  createFloatingOriginManager,
+  type FloatingOriginManager,
+} from './render/FloatingOriginManager.js';
+import { updateOrbitLineVisibility } from './render/OrbitLineRenderer.js';
+import { createLayeredCameraRig, type LayeredCameraRig } from './render/LayeredCameraRig.js';
 import {
   ImpostorBenchmark,
   BENCHMARK_CONSTANTS,
@@ -68,6 +72,29 @@ function showFatalError(error: unknown): void {
   detail.textContent = `Details: ${error instanceof Error ? error.message : String(error)}`;
   panel.append(heading, message, detail);
   document.body.appendChild(panel);
+}
+
+/**
+ * Dev-only handle installed on `window.__IRON_VALKYRIE__` when debug mode is
+ * enabled (`?debug` / `?dev` URL param or `VITE_DEBUG=true`). Gives console
+ * users and automated visual tests direct access to the live scene graph plus
+ * teleport/look-at helpers, so distant targets like Mercury can be inspected
+ * without flying there at 600 units/sec. The full command registry is tracked
+ * separately; this minimal surface exists for orbit-line verification.
+ */
+interface IronValkyrieDebugHandle {
+  scene: Scene;
+  engine: AbstractEngine;
+  cameraRig: LayeredCameraRig;
+  floatingOrigin: FloatingOriginManager;
+  sun: ISun;
+  mercury: IMercury;
+  /** Mercury's radius in scene units — the orbit-line fade is expressed in multiples of it. */
+  mercuryRadiusUnits: number;
+  /** Teleports the camera to simulation-space (float64 scene-unit) coordinates. */
+  setPlayerPosition(x: number, y: number, z: number): void;
+  /** Orients the camera to look at a simulation-space point. */
+  lookAt(x: number, y: number, z: number): void;
 }
 
 /**
@@ -147,8 +174,55 @@ async function start(): Promise<void> {
   const floatingOrigin = createFloatingOriginManager(scene, cameraRig.macroCamera);
   // Start the camera 600 units away from the sun so it's visible (sun radius ~116).
   floatingOrigin.setCameraPosition(new DoubleVector3(0, 0, -600));
-  floatingOrigin.register(sun as unknown as ISpatialEntity);
+  const sunEntity = sun as unknown as ISpatialEntity;
+  floatingOrigin.register(sunEntity);
   floatingOrigin.register(mercury as unknown as ISpatialEntity);
+
+  // Anchor Mercury's orbit line to the sun's camera-relative position: the
+  // orbit points are sun-centered, and this observer runs right after the
+  // FloatingOriginManager's sync in onBeforeRenderObservable, so the line
+  // follows the floating origin with zero lag. Only the position is copied —
+  // the sun's mesh spins, and parenting would drag the orbit through its
+  // rotation.
+  scene.onBeforeRenderObservable.add(() => {
+    const orbitLine = mercury.orbitLine;
+    if (orbitLine) orbitLine.position.copyFrom(sunEntity.visualNode.position);
+  });
+
+  // Dev-only debug handle (see IronValkyrieDebugHandle): teleport + look-at
+  // helpers so the orbit-line fade and anchoring can be verified from the
+  // console or an automated browser session.
+  if (isDebugEnabled()) {
+    const handle: IronValkyrieDebugHandle = {
+      scene,
+      engine,
+      cameraRig,
+      floatingOrigin,
+      sun,
+      mercury,
+      mercuryRadiusUnits: MERCURY_RADIUS_UNITS,
+      setPlayerPosition: (x, y, z) => {
+        floatingOrigin.setCameraPosition(new DoubleVector3(x, y, z));
+      },
+      lookAt: (x, y, z) => {
+        const camPos = floatingOrigin.cameraWorldPos;
+        const forward = new Vector3(x - camPos.x, y - camPos.y, z - camPos.z);
+        if (forward.lengthSquared() < 1e-12) return;
+        forward.normalize();
+        // Mirror TargetCamera.setTarget: build the left-handed view matrix
+        // from the look direction, then invert it into the camera's world
+        // rotation. Writing masterRotation (not the camera directly) is what
+        // survives the rig's per-frame sync.
+        const view = Matrix.LookAtLH(Vector3.Zero(), forward, Vector3.Up());
+        const world = Matrix.Identity();
+        view.invertToRef(world);
+        cameraRig.masterRotation.copyFrom(Quaternion.FromRotationMatrix(world));
+      },
+    };
+    (globalThis as unknown as { __IRON_VALKYRIE__?: IronValkyrieDebugHandle }).__IRON_VALKYRIE__ =
+      handle;
+    Logger.info('Debug hook installed on window.__IRON_VALKYRIE__');
+  }
 
   // Spike: impostor batching benchmark. Toggle with B (technique) and
   // G (log results); see design/Notes.md batching section.
@@ -193,6 +267,15 @@ async function start(): Promise<void> {
     starfield.updateCamera(cameraRig.macroCamera);
     sun.update(engine.getDeltaTime() / 1000);
     mercury.update(engine.getDeltaTime() / 1000);
+    // Elite-style proximity fade: fade Mercury's orbit line out when the
+    // camera gets very close to the planet so it never cuts across the
+    // surface during approach.
+    updateOrbitLineVisibility(
+      mercury.orbitLine,
+      floatingOrigin.cameraWorldPos,
+      mercury.worldPosition,
+      MERCURY_RADIUS_UNITS,
+    );
     benchmark.update(cameraRig.macroCamera);
     if (benchmark.isRunning) {
       const elapsed = (performance.now() - benchmarkStart) / 1000;

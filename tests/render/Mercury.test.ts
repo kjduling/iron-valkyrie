@@ -290,7 +290,9 @@ describe('Mercury', () => {
       const line = mercury.orbitLine;
       expect(line).not.toBeNull();
       expect(line!.name).toBe(MERCURY_ORBIT_LINE_NAME);
-      const positions = line!.getVerticesData('position')!;
+      // GreasedLine stores its CPU-side point table: one flat [x, y, z, ...]
+      // path per line. The orbit is a single closed path.
+      const positions = line!.points[0];
       // 257 points (closed loop), 3 components each.
       expect(positions).toHaveLength((MERCURY_CONSTANTS.orbitLineSamples + 1) * 3);
       // Every point's distance from the focus (origin) stays within the
