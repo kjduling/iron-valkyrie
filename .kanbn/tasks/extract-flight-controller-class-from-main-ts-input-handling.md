@@ -1,11 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - high
-progress: 0
 created: 2027-01-01T03:50:04.111Z
-updated: 2027-01-01T04:44:47.831Z
+updated: 2027-01-02T18:52:51.834Z
 ---
 
 # Extract FlightController class from Main.ts input handling
@@ -58,4 +58,9 @@ Extract the inline WASD/mouse/pointer-lock input handling currently in Main.ts i
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T18:52:51.757Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

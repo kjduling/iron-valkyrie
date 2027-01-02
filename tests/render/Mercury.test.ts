@@ -246,6 +246,24 @@ describe('Mercury', () => {
       expect(mesh!.parent!.name).toBe(MERCURY_TILT_NODE_NAME);
       mercury.dispose();
     });
+    it('builds a unit-radius sphere scaled to its true size by the tilt pivot', () => {
+      // Far-plane clamping re-scales the visual node by radius * ratio every
+      // frame, so the baked geometry must stay unit-radius (Notes.md Part 3).
+      const scene = new Scene(engine);
+      const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
+      const mesh = mercury.mesh!;
+      const positions = mesh.getVerticesData('position')!;
+      let maxLen = 0;
+      for (let i = 0; i < positions.length; i += 3) {
+        maxLen = Math.max(maxLen, Math.hypot(positions[i], positions[i + 1], positions[i + 2]));
+      }
+      expect(maxLen).toBeCloseTo(1, 5);
+      expect(mesh.scaling.x).toBe(1);
+      expect(mercury.visualNode.scaling.x).toBeCloseTo(MERCURY_RADIUS_UNITS, 12);
+      expect(mercury.visualNode.scaling.y).toBe(mercury.visualNode.scaling.x);
+      expect(mercury.visualNode.scaling.z).toBe(mercury.visualNode.scaling.x);
+      mercury.dispose();
+    });
     it('applies the real 0.034° axial tilt on the pivot node', () => {
       const scene = new Scene(engine);
       const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
@@ -379,7 +397,7 @@ describe('Mercury', () => {
       const mercury = new Mercury(scene, CELESTIAL_EPOCH_MS);
       expect(mercury.id).toBe(MERCURY_MESH_NAME);
       expect(mercury.visualNode.name).toBe(MERCURY_TILT_NODE_NAME);
-      expect(mercury.radius).toBe(MERCURY_CONSTANTS.radiusKm * 1000);
+      expect(mercury.radius).toBe(MERCURY_RADIUS_UNITS);
       expect(mercury.isCelestial).toBe(true);
       mercury.dispose();
     });

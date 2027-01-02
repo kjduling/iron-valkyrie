@@ -64,11 +64,15 @@ export class Sun implements ISun, ISpatialEntity {
   public constructor(scene: Scene) {
     Logger.trace('Sun: constructing');
     const radius = SUN_RADIUS_UNITS;
+    // Unit-radius sphere (radius 1.0): FloatingOriginManager clamps distant
+    // celestials and re-scales the mesh by radius * ratio, so scaling.setAll
+    // must map directly to the true size (design/Notes.md Part 3).
     const mesh = MeshBuilder.CreateSphere(
       SUN_MESH_NAME,
-      { diameter: radius * 2, segments: SUN_CONSTANTS.segments },
+      { diameter: 2, segments: SUN_CONSTANTS.segments },
       scene,
     );
+    mesh.scaling.setAll(radius);
     const material = new StandardMaterial(SUN_MATERIAL_NAME, scene);
     material.emissiveTexture = new Texture(SUN_CONSTANTS.textureUrl, scene);
     material.emissiveColor = Color3.White();
@@ -102,9 +106,9 @@ export class Sun implements ISun, ISpatialEntity {
     return this._mesh!;
   }
 
-  /** True radius in simulation units (meters). */
+  /** True radius in scene units (same space as worldPosition). */
   public get radius(): number {
-    return SUN_CONSTANTS.sunRadiusKm * 1000; // km to meters
+    return SUN_RADIUS_UNITS;
   }
 
   /** Whether this entity participates in macro-scale impostor clamping. */

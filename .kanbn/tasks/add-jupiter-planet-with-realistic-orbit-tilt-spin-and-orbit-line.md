@@ -1,10 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-01T17:14:57.106Z
+updated: 2027-01-02T18:57:40.429Z
 ---
 
 # Add Jupiter planet with realistic orbit, tilt, spin, and orbit line
@@ -35,4 +36,9 @@ Requirements: realistic scaled distance (semi-major axis 778,570,000 km), truly 
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T18:57:40.392Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

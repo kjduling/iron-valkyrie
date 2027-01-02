@@ -1,9 +1,10 @@
 ---
+progress: 0
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-02T02:57:54.503Z
+updated: 2027-01-02T19:12:09.801Z
 ---
 
 # Add debug console commands (setPlayerPosition and friends)
@@ -31,4 +32,9 @@ Provide an in-page console command surface for debugging and visual verification
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T19:12:09.764Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

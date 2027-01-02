@@ -207,9 +207,12 @@ export class Mercury implements IMercury, ISpatialEntity {
   public constructor(scene: Scene, initialUtcMs: number = Date.now()) {
     Logger.trace('Mercury: constructing');
     const radius = MERCURY_RADIUS_UNITS;
+    // Unit-radius sphere (radius 1.0): FloatingOriginManager clamps distant
+    // celestials and re-scales the visual node by radius * ratio, so the
+    // geometry must not bake in the true size (design/Notes.md Part 3).
     const mesh = MeshBuilder.CreateSphere(
       MERCURY_MESH_NAME,
-      { diameter: radius * 2, segments: MERCURY_CONSTANTS.segments },
+      { diameter: 2, segments: MERCURY_CONSTANTS.segments },
       scene,
     );
     const material = new StandardMaterial(MERCURY_MATERIAL_NAME, scene);
@@ -222,6 +225,9 @@ export class Mercury implements IMercury, ISpatialEntity {
     // real axial tilt in world space regardless of mesh Euler order.
     const tiltNode = new TransformNode(MERCURY_TILT_NODE_NAME, scene);
     tiltNode.rotation.z = MERCURY_CONSTANTS.axialTiltDegrees * DEGREES_TO_RADIANS;
+    // The tilt pivot is the visual node synced by FloatingOriginManager; it
+    // carries the true-radius scale so the unit-radius mesh renders at size.
+    tiltNode.scaling.setAll(radius);
     mesh.parent = tiltNode;
     this._orbitLine = this._buildOrbitLine(scene);
     this._mesh = mesh;
@@ -270,9 +276,9 @@ export class Mercury implements IMercury, ISpatialEntity {
     return this._tiltNode!;
   }
 
-  /** True radius in simulation units (meters). */
+  /** True radius in scene units (same space as worldPosition). */
   public get radius(): number {
-    return MERCURY_CONSTANTS.radiusKm * 1000; // km to meters
+    return MERCURY_RADIUS_UNITS;
   }
 
   /** Whether this entity participates in macro-scale impostor clamping. */

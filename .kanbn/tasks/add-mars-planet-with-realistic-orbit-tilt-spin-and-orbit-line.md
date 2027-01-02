@@ -1,10 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-01T17:13:15.064Z
+updated: 2027-01-02T18:56:59.164Z
 ---
 
 # Add Mars planet with realistic orbit, tilt, spin, and orbit line
@@ -35,4 +36,9 @@ Requirements: realistic scaled distance (semi-major axis 227,939,200 km), truly 
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T18:56:59.131Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

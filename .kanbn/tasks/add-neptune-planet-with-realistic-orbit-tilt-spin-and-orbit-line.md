@@ -1,10 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-01T17:21:08.531Z
+updated: 2027-01-02T18:59:46.285Z
 ---
 
 # Add Neptune planet with realistic orbit, tilt, spin, and orbit line
@@ -35,4 +36,9 @@ Requirements: realistic scaled distance (semi-major axis 4,495,064,400 km), trul
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T18:59:46.252Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

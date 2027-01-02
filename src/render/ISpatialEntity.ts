@@ -17,11 +17,16 @@ import type { DoubleVector3 } from './DoubleVector3.js';
 export interface ISpatialEntity {
   /** Unique identifier for this entity. */
   readonly id: string;
-  /** True simulation position in float64 (meters from origin). */
+  /** True simulation position in float64 (scene units from origin). */
   readonly worldPosition: DoubleVector3;
   /** Babylon visual node (TransformNode or Mesh) whose position is synced. */
   readonly visualNode: TransformNode;
-  /** True radius in simulation units (meters). */
+  /**
+   * True radius in scene units — the same space as {@link worldPosition}.
+   * Celestial base meshes are unit-radius spheres so the floating origin
+   * manager can map this value directly onto visualNode.scaling; far-plane
+   * clamping relies on radius and distance sharing one unit.
+   */
   readonly radius: number;
   /** Whether this entity participates in macro-scale impostor clamping. */
   readonly isCelestial?: boolean;

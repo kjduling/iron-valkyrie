@@ -46,6 +46,23 @@ describe('Sun', () => {
       expect(material.emissiveColor.b).toBe(1);
       sun.dispose();
     });
+    it('builds a unit-radius sphere scaled to the true sun radius', () => {
+      // Far-plane clamping re-scales the mesh by radius * ratio every frame,
+      // so the baked geometry must stay unit-radius (design/Notes.md Part 3).
+      const scene = new Scene(engine);
+      const sun = new Sun(scene);
+      const mesh = sun.mesh!;
+      const positions = mesh.getVerticesData('position')!;
+      let maxLen = 0;
+      for (let i = 0; i < positions.length; i += 3) {
+        maxLen = Math.max(maxLen, Math.hypot(positions[i], positions[i + 1], positions[i + 2]));
+      }
+      expect(maxLen).toBeCloseTo(1, 5);
+      expect(mesh.scaling.x).toBeCloseTo(SUN_RADIUS_UNITS, 12);
+      expect(mesh.scaling.y).toBe(mesh.scaling.x);
+      expect(mesh.scaling.z).toBe(mesh.scaling.x);
+      sun.dispose();
+    });
     it('attaches a PointLight at the origin covering compressed Neptune', () => {
       const scene = new Scene(engine);
       const sun = new Sun(scene);
@@ -144,7 +161,7 @@ describe('Sun', () => {
       const sun = new Sun(scene);
       expect(sun.id).toBe(SUN_MESH_NAME);
       expect(sun.visualNode).toBe(sun.mesh);
-      expect(sun.radius).toBe(SUN_CONSTANTS.sunRadiusKm * 1000);
+      expect(sun.radius).toBe(SUN_RADIUS_UNITS);
       expect(sun.isCelestial).toBe(true);
       sun.dispose();
     });

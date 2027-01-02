@@ -1,10 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-01T17:23:07.159Z
+updated: 2027-01-02T19:00:29.392Z
 ---
 
 # Add Pluto dwarf planet with realistic orbit, tilt, spin, and orbit line
@@ -36,4 +37,9 @@ Requirements: realistic scaled distance (semi-major axis 5,906,376,200 km), trul
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T19:00:29.360Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling

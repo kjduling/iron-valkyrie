@@ -1,10 +1,11 @@
 ---
+progress: 0
 assigned: Echo
 tags:
   - feature
   - medium
-progress: 0
 created: 2027-01-01T16:32:06.574Z
+updated: 2027-01-02T18:54:08.607Z
 ---
 
 # Implement input mapping UI for remappable bindings
@@ -46,4 +47,9 @@ Build the user-facing UI layer for the input mapping system. This ticket covers 
   column: Backlog
   fromProgress: 0
   toProgress: 0
+  author: Kevin J. Duling
+- type: moved
+  date: 2027-01-02T18:54:08.568Z
+  fromColumn: Backlog
+  toColumn: Todo
   author: Kevin J. Duling
